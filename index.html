@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PescaSpot">
+<meta name="theme-color" content="#07141e">
+<title>PescaSpot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307141e'/%3E%3Cpath d='M10 33c8-10 22-13 34-6l8-6v24l-8-6c-12 7-26 4-34-6z' fill='%232ec4b6'/%3E%3Ccircle cx='22' cy='31' r='3' fill='%2307141e'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307141e'/%3E%3Cpath d='M10 33c8-10 22-13 34-6l8-6v24l-8-6c-12 7-26 4-34-6z' fill='%232ec4b6'/%3E%3Ccircle cx='22' cy='31' r='3' fill='%2307141e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/suncalc@1.9.0/suncalc.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+<style>
+:root{--bg:#07141e;--card:#0f2433;--card2:#153246;--line:#21445c;--tx:#e7f1f6;--mut:#8fb0c2;--acc:#2ec4b6;--acc2:#ffb347;--bad:#ff6b6b;--ok:#7bd88f;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:70px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.view{position:absolute;inset:0 0 calc(58px + var(--sb)) 0;display:none}
+.view.on{display:block}
+.scroll{height:100%;overflow-y:auto;padding:calc(14px + var(--st)) 14px 30px;-webkit-overflow-scrolling:touch}
+.hidden{display:none!important}
+#map{position:absolute;inset:0;background:#0a1b27}
+.leaflet-container{font:inherit}
+.leaflet-control-attribution{font-size:9px;background:rgba(7,20,30,.6)!important;color:#9bb!important}
+.leaflet-control-attribution a{color:#bdd!important}
+img.px{image-rendering:pixelated}
+/* top */
+.topbar{position:absolute;top:calc(8px + var(--st));left:8px;right:8px;z-index:1000;display:flex;flex-direction:column;gap:6px}
+.search{position:relative}
+.search input{background:rgba(7,20,30,.92);border-color:#2a5068;border-radius:12px;padding:11px 14px;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+#qres{position:absolute;left:0;right:0;top:46px;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#qres div{padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.seg{display:flex;background:rgba(7,20,30,.92);border-radius:12px;padding:3px;align-self:flex-start;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:9px;font-size:14px;color:var(--mut);font-weight:600}
+.seg button.on{background:var(--acc);color:#04201d}
+.fabs{position:absolute;right:10px;top:calc(110px + var(--st));z-index:1000;display:flex;flex-direction:column;gap:8px}
+.fab{width:44px;height:44px;border-radius:12px;border:1px solid #2a5068;background:rgba(7,20,30,.92);font-size:19px;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.layerbox{position:absolute;right:62px;top:calc(110px + var(--st));z-index:1001;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:210px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.layerbox label{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}
+.layerbox input{width:auto}
+.legend{display:flex;align-items:center;gap:0;background:rgba(7,20,30,.9);border-radius:10px;padding:4px 6px;font-size:10px;max-width:96%}
+.legend b{margin-right:5px;font-size:10.5px}
+.legend div{display:flex;flex-direction:column;align-items:center;min-width:26px}
+.legend i{width:100%;height:8px;display:block}
+/* tools */
+.tools{position:absolute;left:0;right:0;bottom:8px;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.tools>*{pointer-events:auto}
+.hint{background:rgba(7,20,30,.88);padding:6px 12px;border-radius:20px;font-size:13px;color:#cfe3ec;max-width:92%;text-align:center}
+.toolrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 8px}
+.tb{border:1px solid #2a5068;background:rgba(7,20,30,.94);padding:9px 12px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.4);white-space:nowrap}
+.tb.on{background:var(--acc);color:#04201d;border-color:var(--acc)}
+.tb.go{background:var(--acc2);color:#2a1600;border-color:var(--acc2)}
+/* sheet */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:1100;max-height:62%;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:16px 14px 20px;box-shadow:0 -8px 30px rgba(0,0,0,.55);-webkit-overflow-scrolling:touch}
+.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#2f566e;margin:-8px auto 10px}
+.x{position:absolute;right:10px;top:10px;border:0;background:var(--card2);width:32px;height:32px;border-radius:50%;font-size:14px;z-index:2}
+/* nav */
+.tabs{position:absolute;left:0;right:0;bottom:0;height:calc(58px + var(--sb));padding-bottom:var(--sb);display:flex;background:#081925;border-top:1px solid var(--line);z-index:1200}
+.tabs button{flex:1;border:0;background:none;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tabs button b{font-size:19px;font-weight:400;filter:grayscale(.7);opacity:.7}
+.tabs button.on{color:var(--acc)}
+.tabs button.on b{filter:none;opacity:1}
+/* common */
+h1{font-size:24px;margin:4px 0 4px}h2{font-size:18px;margin:18px 0 8px}h3{font-size:16px;margin:0 0 6px}
+.sub{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center}
+.wrap{flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card2);padding:9px 13px;border-radius:11px;font-size:14px;font-weight:600}
+.btn.p{background:var(--acc);color:#04201d;border-color:var(--acc)}
+.btn.s{padding:6px 10px;font-size:13px}
+.btn.d{color:var(--bad)}
+.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px 9px;font-size:12.5px;margin:2px 4px 2px 0}
+.chip.a{border-color:var(--acc);color:var(--acc)}
+.chip.w{border-color:var(--acc2);color:var(--acc2)}
+.chip.on{background:var(--acc);color:#04201d;border-color:var(--acc)}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.big{font-size:30px;font-weight:700;line-height:1}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kv div{background:var(--card2);border-radius:10px;padding:8px}
+.kv b{display:block;font-size:17px}
+.kv span{font-size:11.5px;color:var(--mut)}
+.warn{background:#3a1d1d;border:1px solid #7a3434;color:#ffc9c9;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+.okb{background:#123323;border:1px solid #2f6a49;color:#c9f3d6;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+.info{background:#11283a;border:1px solid #29506a;color:#cfe3ec;border-radius:12px;padding:10px 12px;font-size:13px;margin:8px 0}
+.res{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.res:first-of-type{border-top:0}
+.num{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#04201d}
+.pin{width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#04201d;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.star{font-size:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.bar{height:6px;background:#1c3a4e;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:6px 0}
+.months div{text-align:center;font-size:10px;padding:5px 0;border-radius:4px;background:#1a3446;color:#6f8fa1}
+.months .m1{background:#1e5b57;color:#cff}.months .m2{background:var(--acc);color:#04201d;font-weight:700}
+.months .now{outline:2px solid var(--acc2)}
+/* fish */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fimg{aspect-ratio:4/3;background:#0b2130 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.fimg svg{width:80%}
+.fcard .t{padding:8px 10px}
+.fcard b{display:block;font-size:14.5px}
+.fcard i{font-size:11.5px;color:var(--mut)}
+.hero{width:100%;aspect-ratio:16/10;border-radius:12px;background:#0b2130 center/cover no-repeat;margin:4px 0 8px;display:flex;align-items:center;justify-content:center}
+.credit{font-size:10.5px;color:var(--mut);margin-top:-4px}
+.credit a{color:var(--mut)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.filters .chip{white-space:nowrap;padding:6px 11px;font-size:13px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.mbox{position:relative;background:var(--bg);width:100%;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 14px calc(24px + var(--sb));-webkit-overflow-scrolling:touch}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + var(--sb));z-index:4000;background:#e7f1f6;color:#07141e;padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.5);max-width:90%;text-align:center}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:r .8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+.rig{background:#0b2130;border-radius:12px;padding:6px;margin:6px 0 10px}
+.day{cursor:pointer}
+.hours{display:flex;align-items:flex-end;gap:1px;height:54px;margin-top:8px}
+.hours i{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+.hlab{display:flex;justify-content:space-between;font-size:10px;color:var(--mut)}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+svg text{font-family:inherit}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- MAPPA -->
+  <section id="v-map" class="view on">
+    <div id="map"></div>
+    <div class="topbar">
+      <div class="search">
+        <input id="q" type="search" placeholder="Cerca località o incolla coordinate" autocomplete="off">
+        <div id="qres"></div>
+      </div>
+      <div class="seg" id="mezzoSeg"></div>
+    </div>
+    <div class="fabs">
+      <button class="fab" id="bLayers" title="Livelli">🗺️</button>
+      <button class="fab" id="bLocate" title="La mia posizione">📍</button>
+    </div>
+    <div id="layerBox" class="layerbox hidden"></div>
+    <div class="tools">
+      <div id="legend" class="legend hidden"></div>
+      <div id="hint" class="hint">Tocca il mare per vedere profondità e cosa pescare</div>
+      <div class="toolrow" id="toolRow"></div>
+    </div>
+    <div id="sheet" class="sheet hidden"><button class="x" id="sheetX">✕</button><div id="sheetBody"></div></div>
+  </section>
+
+  <!-- SPOT E CATTURE -->
+  <section id="v-spot" class="view"><div class="scroll" id="spotView"></div></section>
+  <!-- QUANDO ANDARE -->
+  <section id="v-meteo" class="view"><div class="scroll" id="meteoView"></div></section>
+  <!-- PESCI -->
+  <section id="v-fish" class="view"><div class="scroll" id="fishView"></div></section>
+  <!-- TECNICHE -->
+  <section id="v-tech" class="view"><div class="scroll" id="techView"></div></section>
+
+  <nav class="tabs" id="tabs">
+    <button data-v="map" class="on"><b>🗺️</b>Mappa</button>
+    <button data-v="spot"><b>⭐</b>Spot</button>
+    <button data-v="meteo"><b>🌅</b>Quando</button>
+    <button data-v="fish"><b>🐟</b>Pesci</button>
+    <button data-v="tech"><b>🎣</b>Tecniche</button>
+  </nav>
+</div>
+<div id="modal" class="modal hidden"><div class="mbox"><button class="x" id="modalX">✕</button><div id="modalBody"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<script>
+// ===== Dati: tecniche e specie (Mediterraneo, coste italiane) =====
+const MEZZI = { riva: 'Da riva', sup: 'SUP', gommone: 'Gommone' };
+
+// d: profondità utile [min,max] in m · id: fascia ideale · st: struttura preferita
+// shore: 'sand' | 'rock' se serve stare a ridosso della costa · max: distanza max da riva (m) per mezzo
+// night/day: resa di notte/di giorno (0-1) · sea: onda ideale [min,max] e massima (m)
+const TECH = [
+ { id:'surfcasting', n:'Surfcasting', ico:'🏖️', mezzi:['riva'], d:[0.5,10], id_:[1.5,6], st:'flat', shore:'sand', max:{riva:250},
+   night:.95, day:.45, sea:[.4,1.5,2.3], fam:'riva',
+   desc:'Lancio pesante dalla spiaggia con esca naturale sul fondo. Il momento d\'oro è la mareggiata in scaduta: il mare smuove il fondo e scopre vermi e molluschi.',
+   quando:'Notte, alba e tramonto. Mare in scaduta dopo una mareggiata, acqua leggermente velata.',
+   att:['Canna 4,20–4,50 m, lancio 100–200 g','Mulinello 6000–8000 a bobina conica','Filo madre nylon 0,25–0,30 + shock leader conico 0,23→0,57','Piombi piramidali o con grappino 100–175 g (con corrente)','Ami n. 1–4 forgiati per orate, n. 6–10 per mormore'],
+   mont:[{t:'Long arm a un amo (orate, ombrine)',p:['Shock leader 0,57','Girella con moschettone','Trave 0,40 · 60 cm','Piombo 125 g','Bracciolo fluoro 0,25–0,30 · 1,5–2 m','Amo n. 2 con cannolicchio o bibi']},
+        {t:'Trave a due ami (mormore, saraghi)',p:['Shock leader 0,57','Girella','Trave 0,40 con 2 perline + girelline','Bracciolo 0,20 · 50 cm','Amo n. 6 con arenicola','Bracciolo 0,20 · 50 cm','Amo n. 6 con americano','Piombo 100 g']}] },
+ { id:'ledgering', n:'Beach ledgering', ico:'🎣', mezzi:['riva'], d:[0.5,8], id_:[1,4], st:'flat', shore:'sand', max:{riva:200},
+   night:.9, day:.5, sea:[0,.8,1.4], fam:'riva',
+   desc:'Il surfcasting leggero: lanci corti a ridosso della battigia con piombi leggeri. Perfetto con mare calmo o poco mosso.',
+   quando:'Sera e notte d\'estate e autunno, mare calmo o appena formato.',
+   att:['Canna 3,60–3,90 m, 50–100 g','Mulinello 4000–5000','Nylon 0,20–0,22','Piombi 30–70 g','Ami n. 6–12 a gambo lungo'],
+   mont:[{t:'Paternoster leggero',p:['Nylon 0,22','Girella','Bracciolo fluoro 0,18 · 60 cm','Amo n. 8 con bibi','Piombo a goccia 50 g']}] },
+ { id:'spinning', n:'Spinning', ico:'🌀', mezzi:['riva','sup'], d:[0,14], id_:[1,7], st:'slope', shore:'rock', max:{riva:250, sup:800},
+   night:.6, day:.45, sea:[.3,1.2,2], fam:'artificiale',
+   desc:'Lanci e recuperi con esche artificiali da scogliere, punte, moli e foci. Si cerca il predatore attivo dove l\'acqua si muove.',
+   quando:'Alba e tramonto, con schiuma e corrente. Le mangianze di serra e palamite si vedono in superficie.',
+   att:['Canna 2,70–3,00 m, 10–40 g','Mulinello 3000–4000','Trecciato PE 0,8–1,2','Shock leader fluoro 0,35–0,40 (0,60 o cavetto per il serra)','Minnow 9–14 cm, WTD, popper, jig head + gomma 10 cm, metal jig 20–40 g'],
+   mont:[{t:'Spinning in scogliera',p:['Trecciato PE 1,0','Nodo FG','Shock leader fluoro 0,38 · 1 m','Moschettone senza girella','Minnow 12 cm affondante lento']}] },
+ { id:'bolognese', n:'Bolognese', ico:'🔴', mezzi:['riva'], d:[1,15], id_:[3,10], st:'slope', shore:'rock', max:{riva:250},
+   night:.8, day:.6, sea:[0,.8,1.5], fam:'riva',
+   desc:'Canna lunga e galleggiante, esca che scende naturale con la pastura. Da scogliere, moli e porti.',
+   quando:'Tutto l\'anno. Saraghi e spigole di notte, occhiate e cefali di giorno con pastura costante.',
+   att:['Canna 5–7 m, 5–20 g','Mulinello 2500–3000','Nylon 0,16–0,20','Galleggiante 1–5 g (luminoso di notte)','Finale fluoro 0,12–0,16, ami n. 8–14'],
+   mont:[{t:'Bolognese con piombatura scalare',p:['Nylon 0,18','Galleggiante 3 g','Torpilla + pallini scalari','Girellina','Finale fluoro 0,14 · 80 cm','Amo n. 10 con gamberetto o pane']}] },
+ { id:'lrf', n:'Light rock fishing', ico:'🪨', mezzi:['riva'], d:[1,15], id_:[2,8], st:'slope', shore:'rock', max:{riva:250},
+   night:.85, day:.5, sea:[0,.6,1.2], fam:'artificiale',
+   desc:'Micro artificiali tra gli scogli e nei porti: gomme di 2–3 pollici, microjig e piccoli minnow. Divertentissimo e con poca attrezzatura.',
+   quando:'Sera e notte vicino alle luci dei porti, mare calmo.',
+   att:['Canna 2,10–2,40 m, 0,5–8 g','Mulinello 1000–2000','Trecciato PE 0,3–0,4','Leader fluoro 0,16–0,20','Jig head 1–5 g + gomme 2–3", microjig 5–15 g'],
+   mont:[{t:'Jig head con gomma',p:['Trecciato PE 0,3','Leader fluoro 0,18 · 1 m','Jig head 2 g','Gomma 2" a coda vibrante']}] },
+ { id:'eging', n:'Eging', ico:'🦑', mezzi:['riva','sup','gommone'], d:[1,25], id_:[2,12], st:'any', max:{riva:250, sup:1000, gommone:2500},
+   night:.95, day:.35, sea:[0,.5,1], fam:'cefalopodi',
+   desc:'Pesca a seppie e calamari con le totanare giapponesi (egi). Si lancia, si lascia affondare e si dà qualche strappo secco.',
+   quando:'Seppie: inverno-primavera sotto costa su posidonia e sabbia. Calamari: autunno-inverno, la sera e di notte, meglio vicino alle luci.',
+   att:['Canna eging 2,40–2,70 m','Mulinello 2500–3000','Trecciato PE 0,6–0,8','Leader fluoro 0,20–0,25 · 2–3 m','Egi taglia 2,5–3,5 (colori naturali di giorno, fluo/UV di sera)'],
+   mont:[{t:'Eging classico',p:['Trecciato PE 0,6','Nodo FG','Leader fluoro 0,22 · 2,5 m','Moschettone piccolo','Egi 3.0']}] },
+ { id:'traina_sup', n:'Traina dal SUP', ico:'🏄', mezzi:['sup'], d:[3,30], id_:[6,20], st:'slope', max:{sup:1000},
+   night:0, day:.7, sea:[0,.3,.4], fam:'traina',
+   desc:'Si pagaia piano lungo gli scalini e le punte trainando un minnow o un vivo. La velocità naturale del SUP (1–3 nodi) è perfetta per leccie, serra, spigole e dentici sotto costa.',
+   quando:'Alba e prime ore del mattino, mare piatto, vento sotto i 10 nodi.',
+   att:['Canna corta 1,80–2,10 m, 20–60 g','Mulinello 3000–4000 o rotante piccolo','Trecciato PE 1,0–1,5','Leader fluoro 0,40–0,50 · 3 m','Minnow 12–14 cm a paletta lunga, o calamaro/cefalo vivo'],
+   mont:[{t:'Traina con minnow',p:['Trecciato PE 1,2','Leader fluoro 0,45 · 3 m','Moschettone','Minnow 14 cm (nuota a 2–4 m)']},
+        {t:'Traina col vivo',p:['Trecciato PE 1,5','Girella','Piombo guardiano 20–40 g','Finale fluoro 0,45 · 3 m','Amo n. 1/0 + ancoretta','Calamaro o cefalo vivo']}] },
+ { id:'bolentino', n:'Bolentino', ico:'⚓', mezzi:['sup','gommone'], d:[8,150], id_:[20,80], st:'mixed', max:{sup:1000, gommone:12000},
+   night:.5, day:.8, sea:[0,.6,1.1], fam:'fondo',
+   desc:'Pesca a fondo dalla barca (o dal SUP, sui fondali bassi) con trave a più ami ed esca naturale. Si lavora sui fondali misti, ai bordi delle secche.',
+   quando:'Di giorno, con poca deriva. Tutto l\'anno.',
+   att:['Canna 2,10–3 m, 50–200 g','Mulinello 4000–6000 (elettrico oltre i 100 m)','Trecciato PE 1,5–3 o nylon 0,35','Trave 0,30–0,50 a 2–3 braccioli','Piombi 50–300 g, ami n. 2–8'],
+   mont:[{t:'Trave a 3 ami',p:['Trecciato PE 2','Girella con moschettone','Trave 0,40','Bracciolo 0,25 · 40 cm','Amo n. 4 con calamaro','Bracciolo 0,25 · 40 cm','Amo n. 4 con americano','Bracciolo 0,25 · 40 cm','Amo n. 6 con gamberetto','Piombo 150 g']}] },
+ { id:'inchiku', n:'Inchiku e tenya', ico:'🐙', mezzi:['sup','gommone'], d:[15,120], id_:[25,80], st:'mixed', max:{sup:1000, gommone:12000},
+   night:.3, day:.8, sea:[0,.6,1.1], fam:'fondo',
+   desc:'Piombi con gonnellino e ami (inchiku, kabura) lavorati vicino al fondo con movimenti lenti. Pagri, pagelli e scorfani li adorano.',
+   quando:'Di giorno, deriva lenta, fondali misti con sabbia e roccia.',
+   att:['Canna 1,90–2,20 m, 40–150 g','Mulinello 3000–4000 o rotante','Trecciato PE 1,0–1,5','Leader fluoro 0,35–0,45 · 3 m','Inchiku 60–120 g in base a fondale e corrente'],
+   mont:[{t:'Inchiku',p:['Trecciato PE 1,2','Leader fluoro 0,40 · 3 m','Inchiku 80 g con gonnellino e 2 ami']}] },
+ { id:'traina_costiera', n:'Traina costiera', ico:'🚤', mezzi:['gommone'], d:[5,50], id_:[8,30], st:'slope', max:{gommone:4000},
+   night:0, day:.75, sea:[.1,.6,1.1], fam:'traina',
+   desc:'Si traina con artificiali a 4–7 nodi seguendo le isobate e i salti di fondale. Serra, palamite, alletterati, lampughe e leccie.',
+   quando:'Alba, tramonto e mangianze. Fine estate e autunno il periodo migliore.',
+   att:['Canne da traina 20–30 lb','Mulinelli rotanti','Nylon 0,40–0,50','Finale 0,50–0,70 (cavetto per i serra)','Minnow 10–18 cm, piumette, rapala, ondulanti'],
+   mont:[{t:'Due canne in traina',p:['Nylon 0,45','Girella','Finale fluoro 0,60 · 5 m','Moschettone','Minnow 14 cm a 40–60 m dalla poppa']}] },
+ { id:'traina_vivo', n:'Traina col vivo', ico:'🦑', mezzi:['gommone'], d:[12,80], id_:[18,50], st:'shoal', max:{gommone:12000},
+   night:0, day:.85, sea:[0,.6,1], fam:'traina',
+   desc:'La regina per dentici e ricciole: calamaro, aguglia o sugarello vivo trainato a 1–2 nodi sopra i cappelli delle secche e lungo gli scalini.',
+   quando:'Alba e mattino. Dentici in primavera e autunno, ricciole da luglio a novembre.',
+   att:['Canna 20–30 lb','Rotante con frizione a leva','Nylon 0,50 o trecciato + piombo guardiano / downrigger','Finale fluoro 0,60–0,80 · 6–10 m','Amo 2/0–5/0 + ancoretta a guardia'],
+   mont:[{t:'Vivo con piombo guardiano',p:['Nylon 0,50','Girella a tre vie','Piombo guardiano 300 g su spezzone 0,30','Finale fluoro 0,70 · 8 m','Amo 3/0 nel mantello + ancoretta','Calamaro vivo']}] },
+ { id:'vertical_jigging', n:'Vertical jigging', ico:'⬇️', mezzi:['gommone'], d:[35,200], id_:[50,130], st:'shoal', max:{gommone:15000},
+   night:.1, day:.8, sea:[0,.6,1], fam:'jig',
+   desc:'Jig metallici fatti scendere fino al fondo e recuperati veloci con jerkate. Si lavora sopra le secche profonde e i salti di fondale.',
+   quando:'Di giorno, meglio all\'alba e con il cambio di corrente. Ricciole da fine estate.',
+   att:['Canna PE 3–5','Mulinello 8000–10000 o rotante','Trecciato PE 3–4','Leader fluoro 0,70–0,90 · 5 m','Jig 100–300 g (1 g per metro come partenza)'],
+   mont:[{t:'Jig con assist',p:['Trecciato PE 3','Nodo PR o FG','Leader fluoro 0,80 · 5 m','Split ring + girella a sfere','Assist hook doppio','Jig 150 g']}] },
+ { id:'slow_jigging', n:'Slow pitch jigging', ico:'🍂', mezzi:['gommone'], d:[25,180], id_:[40,120], st:'slope', max:{gommone:15000},
+   night:.1, day:.8, sea:[0,.6,1], fam:'jig',
+   desc:'Jig piatti fatti planare con colpi di canna lenti. Ottimo per pagri, dentici e scorfani anche quando i pesci sono svogliati.',
+   quando:'Di giorno, deriva lenta, tutto l\'anno.',
+   att:['Canna slow PE 2–3','Rotante','Trecciato PE 1,5–2,5','Leader fluoro 0,45–0,60','Jig piatti 80–250 g'],
+   mont:[{t:'Slow jig',p:['Trecciato PE 2','Leader fluoro 0,50 · 4 m','Split ring','Assist corto davanti e dietro','Jig piatto 120 g']}] },
+ { id:'totanara', n:'Totani di notte', ico:'🌙', mezzi:['gommone'], d:[80,500], id_:[150,350], st:'slope', max:{gommone:15000},
+   night:1, day:0, sea:[0,.5,.9], fam:'cefalopodi',
+   desc:'Di notte i totani risalgono dal profondo: si cala una serie di totanare con una luce chimica o subacquea.',
+   quando:'Notte d\'inverno, mare calmo, luna nuova.',
+   att:['Canna 2,40 m robusta o mulinello elettrico','Nylon 0,40–0,50','Calamento con 3–5 totanare luminose','Luce subacquea','Piombo 200–400 g'],
+   mont:[{t:'Calamento per totani',p:['Nylon 0,45','Girella','Totanara luminosa','Totanara luminosa','Totanara luminosa','Luce chimica','Piombo 300 g']}] },
+ { id:'sabiki', n:'Sabiki', ico:'🐟', mezzi:['riva','sup','gommone'], d:[2,60], id_:[5,30], st:'any', noSpot:true, max:{riva:250, sup:1000, gommone:8000},
+   night:.6, day:.7, sea:[0,.8,1.3], fam:'fondo',
+   desc:'Calamento con tanti piccoli ami e piumette: sgombri, sugarelli, boghe. Il modo più rapido per procurarsi il vivo.',
+   quando:'Quando passano i branchi: mattina presto e sera, porti e moli.',
+   att:['Qualsiasi canna 20–60 g','Sabiki con ami n. 8–12','Piombo 20–60 g in fondo'],
+   mont:[{t:'Sabiki',p:['Filo madre','Girella','Sabiki 6 ami con piumette','Piombo 30 g']}] },
+];
+
+// m: resa mese per mese (gen→dic) 0 = assente, 1 = possibile, 2 = periodo migliore
+// d: profondità [min,max] · t: temperatura acqua preferita (°C) · min: taglia minima (cm), da verificare sempre
+const FISH = [
+ { id:'spigola', n:'Spigola', alt:'branzino', lat:'Dicentrarchus labrax', col:'#a7b8c6', m:[2,2,2,1,1,0,0,0,1,2,2,2], d:[0,15], t:[11,22], min:25,
+   tec:['spinning','surfcasting','bolognese','traina_sup'], ora:'Alba, tramonto e notte',
+   mare:'Mare formato o in scaduta, acqua velata. Foci, canali, scogliere battute e spiagge con schiuma.',
+   esche:'Minnow 9–14 cm, WTD, gomme 10 cm; vivo (cefaletto, gamberone), arenicola, cannolicchio.',
+   desc:'Il predatore costiero per eccellenza: caccia nella schiuma e dove l\'acqua dolce incontra il mare. Diffidente e furba, si muove di notte e con il mare mosso.',
+   tip:'Dopo una mareggiata cerca le "buche" sotto la schiuma. Recuperi lenti, a volte fermi.' },
+ { id:'orata', n:'Orata', lat:'Sparus aurata', col:'#c9c2a8', m:[1,1,1,1,1,1,1,1,2,2,2,2], d:[0.5,30], t:[13,25], min:23,
+   tec:['surfcasting','ledgering','bolognese','bolentino'], ora:'Notte e alba',
+   mare:'Fondali sabbiosi o misti, lagune, porti. In autunno si avvicina alle spiagge.',
+   esche:'Cannolicchio, granchio, cozza, bibi, americano, gamberone.',
+   desc:'Riconoscibile dalla banda dorata tra gli occhi. Ha denti potenti per rompere conchiglie e granchi: tocca l\'esca con prudenza e poi parte decisa.',
+   tip:'Finale lungo in fluoro, amo forgiato e frizione morbida. Lascia "mangiare" prima di ferrare.' },
+ { id:'sarago', n:'Sarago maggiore', lat:'Diplodus sargus', col:'#b9bdbf', m:[2,2,2,2,1,1,1,1,1,2,2,2], d:[0,50], t:[12,24], min:23,
+   tec:['bolognese','surfcasting','lrf','bolentino'], ora:'Notte e alba, mare mosso',
+   mare:'Scogliere, fondali misti, frangiflutti. Si avvicina con il mare in scaduta e l\'acqua torbida.',
+   esche:'Cannolicchio, cozza, granchio, bibi, gamberetto, pane in pastura.',
+   desc:'Il pesce simbolo delle scogliere: robusto, sospettoso, tira forte verso le tane. Riconoscibile dalle bande verticali scure e dalla macchia sulla coda.',
+   tip:'Pastura costante e finale sottile. Appena allamato, tienilo lontano dagli scogli.' },
+ { id:'mormora', n:'Mormora', lat:'Lithognathus mormyrus', col:'#d7d2bf', m:[0,0,0,1,2,2,2,2,2,1,0,0], d:[0.5,20], t:[16,27], min:20,
+   tec:['surfcasting','ledgering','bolentino'], ora:'Sera e notte',
+   mare:'Fondali sabbiosi puliti, spesso a pochi metri dalla battigia. Mare calmo o poco mosso.',
+   esche:'Bibi, arenicola, americano, piccoli gamberi.',
+   desc:'Argentea con strisce verticali scure, vive in branchi sulla sabbia. Pesce da spiaggia d\'estate.',
+   tip:'Lanci corti: spesso mangia nella prima buca dopo la battigia. Ami piccoli a gambo lungo.' },
+ { id:'ombrina', n:'Ombrina', lat:'Umbrina cirrosa', col:'#b7a98a', m:[1,1,1,1,1,1,1,1,2,2,2,1], d:[1,30], t:[13,25],
+   tec:['surfcasting','ledgering'], ora:'Notte',
+   mare:'Spiagge sabbiose, foci, mare mosso in scaduta con acqua torbida.',
+   esche:'Bibi, cannolicchio, gamberone, arenicola in grossi inneschi.',
+   desc:'Pesce dal corpo dorato con un piccolo barbiglio sotto il mento. Grufola nel fondo smosso dopo le mareggiate.',
+   tip:'Notti di scaduta con acqua "color caffellatte": è il suo momento.' },
+ { id:'cefalo', n:'Cefalo', alt:'muggine', lat:'Mugil cephalus', col:'#9aa7ab', m:[1,1,1,2,2,2,2,2,2,2,1,1], d:[0,10], t:[12,28],
+   tec:['bolognese','ledgering'], ora:'Giorno',
+   mare:'Porti, foci, lagune, scarichi. Ovunque ci sia pastura.',
+   esche:'Mollica di pane, pastella di formaggio e pane, piccoli vermi.',
+   desc:'Onnivoro e diffidentissimo, vive in grandi branchi. Combattente tenace e ottimo per imparare la bolognese.',
+   tip:'Pastura di pane e formaggio, finale 0,12 e amo n. 12–14.' },
+ { id:'leccia', n:'Leccia amia', lat:'Lichia amia', col:'#a9b3a2', m:[0,0,0,0,1,1,2,2,2,2,1,0], d:[0,30], t:[18,28],
+   tec:['spinning','traina_sup','traina_costiera','traina_vivo'], ora:'Alba e tramonto',
+   mare:'Foci, spiagge con corrente, scogliere. Insegue i branchi di cefali sotto costa.',
+   esche:'Cefalo vivo, minnow 14–18 cm, WTD grandi, popper.',
+   desc:'Uno dei combattenti più potenti del sottocosta: può superare i 20 kg. Arriva in estate inseguendo i cefali.',
+   tip:'Con il vivo dal SUP o dal gommone lungo le foci, frizione robusta e pazienza.' },
+ { id:'leccia_stella', n:'Leccia stella', lat:'Trachinotus ovatus', col:'#c0c8c9', m:[0,0,0,0,1,2,2,2,2,1,0,0], d:[0,10], t:[19,28],
+   tec:['spinning','lrf'], ora:'Giorno, alba',
+   mare:'Spiagge con un po\' di risacca, a pochi metri da riva.',
+   esche:'Piccoli minnow, ondulanti, metal jig 10–20 g.',
+   desc:'Piccola carangide argentata con pinne scure appuntite. Caccia nella risacca in branchi veloci.',
+   tip:'Lanci paralleli alla riva e recuperi rapidi.' },
+ { id:'serra', n:'Pesce serra', lat:'Pomatomus saltatrix', col:'#8fa4a3', m:[1,0,0,1,1,1,1,1,2,2,2,2], d:[0,30], t:[15,26],
+   tec:['spinning','traina_costiera','traina_sup'], ora:'Alba e tramonto',
+   mare:'Ovunque ci siano mangianze: foci, porti, scogliere, spiagge.',
+   esche:'Metal jig 20–40 g, popper, minnow; sarda o sugarello.',
+   desc:'Predatore vorace con denti taglienti, caccia in branchi creando mangianze furiose.',
+   tip:'Usa sempre un finale anti-taglio (fluoro 0,60 o cavetto). Occhio ai denti quando lo slami.' },
+ { id:'ricciola', n:'Ricciola', lat:'Seriola dumerili', col:'#c2b37d', m:[0,0,0,0,1,1,2,2,2,2,1,0], d:[5,150], t:[18,28],
+   tec:['traina_vivo','vertical_jigging','traina_costiera'], ora:'Alba, cambio di corrente',
+   mare:'Secche, scogli isolati, salti di fondale, boe e relitti.',
+   esche:'Calamaro, sugarello o aguglia vivi; jig 100–250 g.',
+   desc:'Il gigante del Mediterraneo costiero: velocissima, punta subito verso il fondo e gli scogli.',
+   tip:'Frizione serrata nei primi metri, poi pompate decise. Le giovani ("ricciolotti") arrivano a fine estate.' },
+ { id:'dentice', n:'Dentice', lat:'Dentex dentex', col:'#b69a8c', m:[0,0,1,2,2,1,1,1,2,2,2,1], d:[15,100], t:[14,24],
+   tec:['traina_vivo','slow_jigging','bolentino','traina_sup'], ora:'Alba e mattino',
+   mare:'Bordi delle secche, scalini rocciosi, praterie di posidonia che finiscono sul sabbione.',
+   esche:'Calamaro, seppia o aguglia vivi; slow jig; strisce di calamaro a bolentino.',
+   desc:'Predatore territoriale dai grandi canini, vive vicino agli scalini rocciosi. Tra le catture più ambite.',
+   tip:'Passa con il vivo a 2–3 m dal fondo lungo il ciglio della secca, più volte nello stesso punto.' },
+ { id:'pagro', n:'Pagro', lat:'Pagrus pagrus', col:'#d39a8f', m:[2,2,2,2,1,1,1,1,1,2,2,2], d:[20,150], t:[13,22],
+   tec:['bolentino','inchiku','slow_jigging'], ora:'Giorno',
+   mare:'Fondali misti di sabbia e roccia, coralligeno.',
+   esche:'Calamaro, gamberi, sarda; inchiku e slow jig.',
+   desc:'Sparide rosato dalle carni pregiate, vive sui fondali misti profondi.',
+   tip:'Inchiku lento a contatto con il fondo, piccole pause.' },
+ { id:'fragolino', n:'Pagello fragolino', lat:'Pagellus erythrinus', col:'#e0a3a0', m:[1,1,1,2,2,2,2,2,1,1,1,1], d:[15,100], t:[14,24], min:15,
+   tec:['bolentino','inchiku'], ora:'Giorno',
+   mare:'Fondali sabbiosi o fangosi vicino a zone rocciose.',
+   esche:'Americano, gamberetto, striscioline di calamaro.',
+   desc:'Rosa con puntini azzurri, si pesca in branco. Il classico del bolentino in barca.',
+   tip:'Ami piccoli n. 6–8 e innesco corto.' },
+ { id:'sgombro', n:'Sgombro', lat:'Scomber scombrus', col:'#5e8a8c', m:[1,1,1,2,2,2,1,1,2,2,1,1], d:[0,60], t:[12,22], min:18,
+   tec:['sabiki','spinning','bolognese','lrf'], ora:'Mattina e sera',
+   mare:'Porti, moli, mare aperto quando passano i branchi.',
+   esche:'Sabiki, piccoli ondulanti, striscioline di pesce.',
+   desc:'Dorso verde-azzurro con linee ondulate scure. Arriva a branchi ed è ottimo come esca viva.',
+   tip:'Se trovi il branco resta lì: si pesca uno dietro l\'altro.' },
+ { id:'sugarello', n:'Sugarello', lat:'Trachurus trachurus', col:'#8e9ea3', m:[2,2,1,1,1,1,1,1,2,2,2,2], d:[0,100], t:[12,24], min:15,
+   tec:['sabiki','bolognese','lrf'], ora:'Sera e notte',
+   mare:'Porti illuminati, moli, scogliere.',
+   esche:'Sabiki, gamberetto, pezzetti di pesce.',
+   desc:'Riconoscibile dagli scudetti ossei lungo il fianco. La migliore esca viva per dentici e ricciole.',
+   tip:'Sotto le luci dei porti di notte se ne prendono tanti.' },
+ { id:'palamita', n:'Palamita', lat:'Sarda sarda', col:'#4f6f86', m:[0,0,0,0,1,1,1,1,2,2,2,1], d:[0,80], t:[16,26],
+   tec:['spinning','traina_costiera'], ora:'Alba',
+   mare:'Mangianze al largo e sotto le punte con corrente.',
+   esche:'Metal jig 20–40 g, piumette, minnow veloci.',
+   desc:'Piccolo tonnide con strisce oblique scure sul dorso. Velocissima, caccia in branchi.',
+   tip:'Traina a 6–7 nodi con piumette o lanci veloci sulle mangianze.' },
+ { id:'lampuga', n:'Lampuga', lat:'Coryphaena hippurus', col:'#9fbf6a', m:[0,0,0,0,0,0,1,2,2,2,1,0], d:[0,200], t:[22,29],
+   tec:['traina_costiera','spinning'], ora:'Giorno',
+   mare:'Al largo, sotto oggetti galleggianti (tronchi, cannizzi, boe).',
+   esche:'Piumette, minnow, metal jig; strisce di pesce.',
+   desc:'Colori splendidi verde-oro, salta fuori dall\'acqua. Si raduna sotto qualsiasi cosa galleggi.',
+   tip:'Quando ne allami una, le altre del branco seguono: lancia subito vicino.' },
+ { id:'barracuda', n:'Barracuda', alt:'luccio di mare', lat:'Sphyraena sphyraena', col:'#9eaab0', m:[1,1,0,0,0,1,1,1,2,2,2,2], d:[0,40], t:[15,26],
+   tec:['spinning','traina_costiera','traina_sup'], ora:'Tramonto e notte',
+   mare:'Porti, scogliere, moli illuminati, praterie di posidonia.',
+   esche:'Minnow lunghi e sottili 12–16 cm, gomme.',
+   desc:'Corpo affusolato e bocca piena di denti. Caccia al crepuscolo vicino alle strutture.',
+   tip:'Recuperi lenti e lineari al tramonto. Finale robusto.' },
+ { id:'alletterato', n:'Tonnetto alletterato', lat:'Euthynnus alletteratus', col:'#4a6f8e', m:[0,0,0,0,0,1,1,2,2,2,1,0], d:[0,100], t:[19,28],
+   tec:['spinning','traina_costiera'], ora:'Giorno',
+   mare:'Mangianze sotto costa e al largo.',
+   esche:'Metal jig, piumette, minnow veloci.',
+   desc:'Tonnide con disegni ondulati sul dorso e macchie sotto la pettorale. Fughe potentissime.',
+   tip:'Avvicinati alle mangianze piano e senza tagliarle.' },
+ { id:'seppia', n:'Seppia', lat:'Sepia officinalis', col:'#b8a58c', m:[1,2,2,2,2,1,0,0,0,1,1,1], d:[1,30], t:[12,22],
+   tec:['eging'], ora:'Alba e tramonto, giorno con acqua velata',
+   mare:'Sabbia e praterie di posidonia, in primavera fin sotto costa.',
+   esche:'Egi 2.5–3.0 colori naturali, seppia finta, pesciolino.',
+   desc:'Cefalopode mimetico che si avvicina a riva in primavera per riprodursi.',
+   tip:'Lancia, lascia affondare fino al fondo e fai brevi strappi con lunghe pause.' },
+ { id:'calamaro', n:'Calamaro', lat:'Loligo vulgaris', col:'#d6b6a4', m:[2,2,1,1,0,0,0,0,1,2,2,2], d:[2,60], t:[12,20],
+   tec:['eging'], ora:'Sera e notte',
+   mare:'Vicino alle luci dei porti, scogliere, sopra la sabbia di notte.',
+   esche:'Egi 2.5–3.5, colori fluo e UV di sera.',
+   desc:'Arriva sotto costa nei mesi freddi e caccia di notte attratto dalle luci.',
+   tip:'Notti di luna nuova vicino a un faro o a un lampione sul mare.' },
+ { id:'totano', n:'Totano', lat:'Todarodes sagittatus', col:'#c48f7c', m:[2,2,1,0,0,0,0,0,0,1,2,2], d:[50,500], t:[12,18],
+   tec:['totanara'], ora:'Notte',
+   mare:'Al largo sopra fondali profondi, sale di notte.',
+   esche:'Totanare luminose con luce.',
+   desc:'Cefalopode d\'altura, più grande del calamaro, sale in superficie di notte.',
+   tip:'Luna nuova, mare calmo e una buona luce in acqua.' },
+ { id:'polpo', n:'Polpo', lat:'Octopus vulgaris', col:'#b07f6a', m:[1,1,1,1,2,2,2,2,2,1,1,1], d:[0,50], t:[14,27],
+   tec:['lrf','bolentino'], ora:'Giorno',
+   mare:'Fondali rocciosi e misti, tane tra gli scogli.',
+   esche:'Polpara con granchio finto o octopus jig.',
+   desc:'Intelligentissimo, vive nelle tane tra le rocce.',
+   tip:'Trascina lentamente la polpara sul fondo e aspetta che la "abbracci" prima di tirare. Rispetta il peso minimo e i fermi locali.' },
+ { id:'scorfano', n:'Scorfano rosso', lat:'Scorpaena scrofa', col:'#c4553f', m:[2,2,2,2,2,2,2,2,2,2,2,2], d:[10,200], t:[12,24],
+   tec:['bolentino','inchiku','slow_jigging','lrf'], ora:'Giorno e notte',
+   mare:'Fondali rocciosi, coralligeno, relitti.',
+   esche:'Calamaro, sarda, gamberi; inchiku e gomme a fondo.',
+   desc:'Maestro del mimetismo, aspetta immobile le prede sul fondo. Pregiatissimo in cucina.',
+   tip:'Attenzione: le spine dorsali sono velenose. Maneggialo con la pinza.' },
+ { id:'occhiata', n:'Occhiata', lat:'Oblada melanura', col:'#aeb6b9', m:[0,0,1,1,2,2,2,2,2,1,1,0], d:[0,20], t:[15,27],
+   tec:['bolognese','lrf'], ora:'Giorno, sera',
+   mare:'Scogliere e moli con acqua limpida.',
+   esche:'Pane, gamberetto, pastura a galla.',
+   desc:'Riconoscibile dalla macchia nera bordata di bianco sulla coda. Mangia a mezz\'acqua.',
+   tip:'Esca leggera e galleggiante poco piombato, finale sottile.' },
+ { id:'salpa', n:'Salpa', lat:'Sarpa salpa', col:'#b8b28c', m:[1,1,1,2,2,2,2,2,2,1,1,1], d:[0,15], t:[14,27],
+   tec:['bolognese'], ora:'Giorno',
+   mare:'Scogli con alghe, posidonia sotto costa.',
+   esche:'Alga verde (lattuga di mare), pane.',
+   desc:'Erbivora a strisce dorate, vive in grandi branchi tra le alghe.',
+   tip:'Innesca un ciuffo di alga verde presa dagli scogli vicini.' },
+ { id:'gronco', n:'Grongo', lat:'Conger conger', col:'#6b6f73', m:[2,2,2,1,1,1,1,1,1,2,2,2], d:[0,300], t:[10,22],
+   tec:['bolentino','surfcasting'], ora:'Notte',
+   mare:'Scogliere, frangiflutti, porti, relitti.',
+   esche:'Sarda, calamaro, pesce intero.',
+   desc:'Grande pesce serpentiforme che esce di notte dalle tane. Forza impressionante.',
+   tip:'Finale robusto 0,60+ e non dargli metri: se rientra in tana è perso.' },
+ { id:'tanuta', n:'Tanuta', lat:'Spondyliosoma cantharus', col:'#8d8f95', m:[1,1,1,2,2,2,1,1,1,1,1,1], d:[5,50], t:[13,23],
+   tec:['bolentino','bolognese'], ora:'Giorno',
+   mare:'Fondali misti, posidonia, scogliere profonde.',
+   esche:'Americano, gamberetto, calamaro a strisce.',
+   desc:'Sparide grigio-argento con linee sottili sui fianchi, robusto e combattivo.',
+   tip:'Bolentino leggero ai bordi della posidonia.' },
+ { id:'aguglia', n:'Aguglia', lat:'Belone belone', col:'#6f9a8f', m:[1,1,2,2,2,1,1,1,1,2,2,1], d:[0,20], t:[13,24],
+   tec:['bolognese','spinning','lrf'], ora:'Giorno',
+   mare:'Superficie, moli e scogliere con acqua limpida.',
+   esche:'Striscioline di pesce, siliconici piccoli, ondulanti.',
+   desc:'Corpo lunghissimo e becco pieno di dentini, salta spesso. Ottima esca viva per i dentici.',
+   tip:'Esca a galla, poco sotto la superficie, recupero continuo.' },
+];
+
+const MONTHS = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+
+</script>
+<script>
+'use strict';
+// ================= utilità =================
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : Number(v).toFixed(d).replace('.', ',');
+const fmtD = m => m >= 1000 ? fmt(m / 1000, m < 10000 ? 1 : 0) + ' km' : Math.round(m / 10) * 10 + ' m';
+const hhmm = d => d && !isNaN(d) ? d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '–';
+const TECH_BY = Object.fromEntries(TECH.map(t => [t.id, t]));
+const FISH_BY = Object.fromEntries(FISH.map(f => [f.id, f]));
+const FAMCOL = { riva: '#ffb347', artificiale: '#ff7f50', cefalopodi: '#c39bff', traina: '#2ec4b6', fondo: '#7bd88f', jig: '#5aa9ff' };
+const tcol = t => FAMCOL[t.fam] || '#2ec4b6';
+const nowMonth = () => new Date().getMonth();
+const qual = s => s >= .8 ? '★★★ ottimo' : s >= .6 ? '★★ buono' : '★ discreto';
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hidden'), ms); }
+function modal(html) { $('#modalBody').innerHTML = html; $('#modal').classList.remove('hidden'); $('#modal .mbox').scrollTop = 0; }
+function closeModal() { $('#modal').classList.add('hidden'); }
+$('#modalX').onclick = closeModal;
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+
+// ================= stato =================
+const KEY = 'pescaspot.v1';
+const S = Object.assign({ mezzo: 'riva', spots: [], catches: [], view: null, layers: { bathy: true, contours: false, seamark: false, heat: true }, img: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Memoria del telefono piena'); } }
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+// ================= mappa =================
+const map = L.map('map', { zoomControl: false, attributionControl: true }).setView(S.view ? S.view.c : [41.6, 12.8], S.view ? S.view.z : 6);
+map.on('moveend', () => { S.view = { c: [map.getCenter().lat, map.getCenter().lng], z: map.getZoom() }; save(); });
+const BASE = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, attribution: 'Satellite © Esri' }).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, opacity: .8 }).addTo(map);
+const EMOD = 'https://ows.emodnet-bathymetry.eu/wms';
+const LAY = {
+  bathy: { n: 'Colori profondità (EMODnet)', l: L.tileLayer.wms(EMOD, { layers: 'emodnet:mean_multicolour', format: 'image/png', transparent: true, opacity: .5, attribution: 'Batimetria © EMODnet' }) },
+  contours: { n: 'Isobate (linee di profondità)', l: L.tileLayer.wms(EMOD, { layers: 'emodnet:contours', format: 'image/png', transparent: true, opacity: .9 }) },
+  seamark: { n: 'Segnali nautici (OpenSeaMap)', l: L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenSeaMap' }) },
+  heat: { n: 'Mappa profondità della zona analizzata', l: L.layerGroup() },
+};
+const marks = L.layerGroup().addTo(map), spotLayer = L.layerGroup().addTo(map), drawLayer = L.layerGroup().addTo(map);
+function applyLayers() { for (const k in LAY) { if (S.layers[k]) LAY[k].l.addTo(map); else map.removeLayer(LAY[k].l); } }
+applyLayers();
+map.on('overlayadd overlayremove', () => {});
+$('#layerBox').innerHTML = Object.entries(LAY).map(([k, v]) => `<label><input type="checkbox" data-k="${k}" ${S.layers[k] ? 'checked' : ''}>${v.n}</label>`).join('') + '<div class="sm mut" style="padding-top:4px">I dati batimetrici hanno celle di circa 100 m: non usarli per navigare.</div>';
+$('#layerBox').onchange = e => { S.layers[e.target.dataset.k] = e.target.checked; save(); applyLayers(); if (e.target.dataset.k === 'heat') $('#legend').classList.toggle('hidden', !S.layers.heat || !lastAnalysis); };
+$('#bLayers').onclick = () => $('#layerBox').classList.toggle('hidden');
+$('#bLocate').onclick = () => { map.locate({ setView: true, maxZoom: 14, enableHighAccuracy: true }); };
+map.on('locationfound', e => { L.circleMarker(e.latlng, { radius: 7, color: '#fff', fillColor: '#2a8bff', fillOpacity: 1, weight: 2 }).addTo(marks); });
+map.on('locationerror', () => toast('Posizione non disponibile: consenti la localizzazione a Safari'));
+
+// mezzo
+function renderMezzo() {
+  $('#mezzoSeg').innerHTML = Object.entries(MEZZI).map(([k, v]) => `<button data-m="${k}" class="${S.mezzo === k ? 'on' : ''}">${k === 'riva' ? '🧍' : k === 'sup' ? '🏄' : '🚤'} ${v}</button>`).join('');
+}
+$('#mezzoSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.mezzo = b.dataset.m; save(); renderMezzo(); toast('Suggerimenti per: ' + MEZZI[S.mezzo]); if (lastAnalysis) showAnalysis(lastAnalysis.reuse()); };
+renderMezzo();
+
+// ricerca
+let qT;
+$('#q').addEventListener('input', e => {
+  clearTimeout(qT); const v = e.target.value.trim(); const box = $('#qres');
+  const c = v.match(/^\s*(-?\d+[.,]\d+)\s*[,; ]\s*(-?\d+[.,]\d+)\s*$/);
+  if (c) { box.innerHTML = `<div data-ll="${c[1].replace(',', '.')},${c[2].replace(',', '.')}">📍 Vai a ${esc(v)}</div>`; return; }
+  if (v.length < 3) { box.innerHTML = ''; return; }
+  qT = setTimeout(async () => {
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=it&q=' + encodeURIComponent(v));
+      const j = await r.json();
+      box.innerHTML = j.map(x => `<div data-ll="${x.lat},${x.lon}">${esc(x.display_name)}</div>`).join('') || '<div>Nessun risultato</div>';
+    } catch (e) { box.innerHTML = '<div>Ricerca non disponibile</div>'; }
+  }, 450);
+});
+$('#qres').onclick = e => { const d = e.target.closest('[data-ll]'); if (!d) return; const [a, b] = d.dataset.ll.split(',').map(Number); map.setView([a, b], 13); $('#qres').innerHTML = ''; $('#q').value = ''; $('#q').blur(); };
+
+// ================= batimetria =================
+const GRIDCACHE = new Map();
+async function fetchT(url, ms = 25000) { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); } }
+// restituisce {s,w,n,e,cols,rows,z:Float32Array} con z = profondità in metri (positiva), NaN = terra
+async function getGrid(s, w, n, e, cols, rows) {
+  const key = [s, w, n, e, cols, rows].map(v => +(+v).toFixed(5)).join('|');
+  if (GRIDCACHE.has(key)) return GRIDCACHE.get(key);
+  const errs = [];
+  let raw = null;
+  const tries = [
+    async () => readTiff(await fetchT(`https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=emodnet:mean&crs=EPSG:4326&bbox=${w},${s},${e},${n}&width=${cols}&height=${rows}&format=image/tiff`), cols, rows),
+    async () => readTiff(await fetchT(`https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=emodnet__mean&format=image/tiff&subset=Lat(${s},${n})&subset=Long(${w},${e})`), cols, rows),
+    async () => restGrid(s, w, n, e, cols, rows),
+  ];
+  for (const f of tries) { try { raw = await f(); if (raw) break; } catch (er) { errs.push(er.message); } }
+  if (!raw) throw new Error('Servizio batimetrico EMODnet non raggiungibile (' + errs.join(' · ') + ')');
+  const z = new Float32Array(cols * rows);
+  let neg = 0, pos = 0;
+  for (const v of raw.v) if (isFinite(v) && v !== raw.nd && Math.abs(v) < 12000) { if (v < 0) neg++; else if (v > 0) pos++; }
+  const flip = neg === 0 && pos > 0; // alcuni servizi danno profondità positive
+  for (let i = 0; i < z.length; i++) {
+    const v = raw.v[i];
+    if (!isFinite(v) || v === raw.nd || Math.abs(v) > 12000) { z[i] = NaN; continue; }
+    const d = flip ? v : -v;
+    z[i] = d > 0.2 ? d : NaN;
+  }
+  const g = { s, w, n, e, cols, rows, z, src: raw.src };
+  GRIDCACHE.set(key, g);
+  return g;
+}
+async function readTiff(resp, cols, rows) {
+  if (!resp.ok) throw new Error('WCS ' + resp.status);
+  const ct = resp.headers.get('content-type') || '';
+  if (/xml|html|text/.test(ct)) throw new Error('WCS: risposta non valida');
+  const buf = await resp.arrayBuffer();
+  const tiff = await GeoTIFF.fromArrayBuffer(buf); const img = await tiff.getImage();
+  const W = img.getWidth(), H = img.getHeight();
+  const r = await img.readRasters({ interleave: true });
+  let nd = img.getGDALNoData(); nd = nd == null ? NaN : nd;
+  if (W === cols && H === rows) return { v: r, nd, src: 'WCS' };
+  const v = new Float32Array(cols * rows); // ricampiono al nostro reticolo
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) v[y * cols + x] = r[Math.min(H - 1, Math.floor((y + .5) * H / rows)) * W + Math.min(W - 1, Math.floor((x + .5) * W / cols))];
+  return { v, nd, src: 'WCS' };
+}
+async function restGrid(s, w, n, e, cols, rows) {
+  // ripiego: un punto per richiesta, reticolo ridotto e poi allargato
+  const c2 = Math.min(cols, 12), r2 = Math.min(rows, 12);
+  const small = new Float32Array(c2 * r2).fill(NaN);
+  const jobs = [];
+  for (let y = 0; y < r2; y++) for (let x = 0; x < c2; x++) jobs.push([y, x]);
+  let ok = 0, i = 0;
+  async function worker() {
+    while (i < jobs.length) {
+      const [y, x] = jobs[i++];
+      const lat = n - (y + .5) * (n - s) / r2, lng = w + (x + .5) * (e - w) / c2;
+      try {
+        const r = await fetchT(`https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(${lng.toFixed(5)}%20${lat.toFixed(5)})`, 15000);
+        if (!r.ok) continue; const j = await r.json(); ok++;
+        const v = j && (j.avg ?? j.smoothed ?? j.mean ?? j.depth);
+        if (v != null) small[y * c2 + x] = v;
+      } catch (er) { }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  if (!ok) throw new Error('REST non disponibile');
+  const v = new Float32Array(cols * rows);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) v[y * cols + x] = small[Math.floor(y * r2 / rows) * c2 + Math.floor(x * c2 / cols)];
+  return { v, nd: NaN, src: 'REST' };
+}
+
+// ---- caratteristiche del fondale per ogni cella ----
+function features(g) {
+  const { cols, rows, z } = g;
+  const latC = (g.s + g.n) / 2;
+  const dx = (g.e - g.w) / cols * 111320 * Math.cos(latC * Math.PI / 180), dy = (g.n - g.s) / rows * 111320, dd = Math.hypot(dx, dy);
+  const N = cols * rows, F = new Array(N);
+  // distanza dalla costa (chamfer a due passate)
+  const dist = new Float32Array(N).fill(1e9); let land = 0;
+  for (let i = 0; i < N; i++) if (isNaN(z[i])) { dist[i] = 0; land++; }
+  if (land) {
+    const at = (x, y) => (x < 0 || y < 0 || x >= cols || y >= rows) ? 1e9 : dist[y * cols + x];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const i = y * cols + x; dist[i] = Math.min(dist[i], at(x - 1, y) + dx, at(x, y - 1) + dy, at(x - 1, y - 1) + dd, at(x + 1, y - 1) + dd); }
+    for (let y = rows - 1; y >= 0; y--) for (let x = cols - 1; x >= 0; x--) { const i = y * cols + x; dist[i] = Math.min(dist[i], at(x + 1, y) + dx, at(x, y + 1) + dy, at(x + 1, y + 1) + dd, at(x - 1, y + 1) + dd); }
+  }
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x, d = z[i];
+    if (isNaN(d)) { F[i] = null; continue; }
+    let slope = 0, landAdj = false, near = false, mn = d, mx = d, ring = 0, rn = 0, deeper = 0;
+    for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+      if (!ox && !oy) continue;
+      const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= cols || Y >= rows) continue;
+      const v = z[Y * cols + X], cheb = Math.max(Math.abs(ox), Math.abs(oy));
+      if (isNaN(v)) { if (cheb === 1) landAdj = true; near = true; continue; }
+      if (cheb === 1) slope = Math.max(slope, Math.abs(v - d) / Math.hypot(ox * dx, oy * dy));
+      mn = Math.min(mn, v); mx = Math.max(mx, v);
+      if (cheb === 2) { ring += v; rn++; if (v > d + Math.max(2, .08 * d)) deeper++; }
+    }
+    const ringMean = rn ? ring / rn : d;
+    const shoal = !near && rn >= 14 && deeper >= .75 * rn && ringMean - d >= Math.max(3, .12 * d);
+    F[i] = { i, x, y, d, slope: Math.atan(slope) * 180 / Math.PI, relief: mx - mn, mn, mx, rise: ringMean - d, shoal, landAdj, dist: land ? dist[i] : Infinity,
+      lat: g.n - (y + .5) * (g.n - g.s) / rows, lng: g.w + (x + .5) * (g.e - g.w) / cols };
+  }
+  return { F, dx, dy, land };
+}
+const shoreType = f => f.landAdj ? (f.d < 4 && f.slope < 3 ? 'sand' : 'rock') : null;
+
+// ---- punteggio tecnica/cella ----
+function depthFit(d, t) {
+  const [a, b] = t.d, [i0, i1] = t.id_;
+  if (d < a || d > b) return 0;
+  if (d >= i0 && d <= i1) return 1;
+  return d < i0 ? .35 + .65 * (d - a) / Math.max(.1, i0 - a) : .35 + .65 * (b - d) / Math.max(.1, b - i1);
+}
+function seasonFit(t, m = nowMonth()) {
+  let best = 0; for (const f of FISH) if (f.tec.includes(t.id)) best = Math.max(best, f.m[m]);
+  return .55 + .45 * best / 2;
+}
+function structFit(f, t) {
+  const rel = 1 - Math.exp(-f.relief / (5 + .45 * f.d)), sl = 1 - Math.exp(-f.slope / 6);
+  switch (t.st) {
+    case 'slope': return Math.max(rel, sl);
+    case 'shoal': return f.shoal ? 1 : .55 * Math.max(rel, sl);
+    case 'flat': return 1 - .8 * Math.max(rel, sl);
+    case 'mixed': return .45 + .55 * Math.max(.8 * rel, f.shoal ? 1 : 0);
+    default: return .45 + .4 * rel;
+  }
+}
+function scoreCell(f, t, mezzo) {
+  if (!t.mezzi.includes(mezzo) || t.noSpot) return 0;
+  const maxd = t.max[mezzo] ?? 1000;
+  if (f.dist > maxd + 1 && !(mezzo === 'gommone' && f.dist === Infinity)) return 0;
+  if (mezzo === 'riva') { if (!f.landAdj) return 0; if (t.shore && shoreType(f) !== t.shore) return 0; }
+  if (mezzo === 'sup' && f.dist === Infinity) return 0;
+  const df = depthFit(f.d, t); if (!df) return 0;
+  return df * (.3 + .7 * structFit(f, t)) * seasonFit(t);
+}
+function speciesFor(t, d, m = nowMonth(), k = 4) {
+  return FISH.filter(f => f.tec.includes(t.id) && f.m[m] > 0 && d >= f.d[0] - 2 && d <= f.d[1] + 5).sort((a, b) => b.m[m] - a.m[m]).slice(0, k);
+}
+function whyText(f, t) {
+  const p = [];
+  if (f.shoal) p.push(`secca: il fondale risale di ${fmt(f.rise)} m rispetto ai dintorni`);
+  else if (f.relief > 4 + .22 * f.d) p.push(`scalino: da ${fmt(f.mn)} a ${fmt(f.mx)} m in poche centinaia di metri`);
+  else if (t.st === 'flat') p.push('fondale dolce e regolare');
+  if (f.landAdj) p.push(shoreType(f) === 'sand' ? 'costa bassa, probabile spiaggia' : 'costa che scende in fretta, probabile scogliera o punta');
+  else if (isFinite(f.dist)) p.push(`a ${fmtD(f.dist)} da riva`);
+  return p.join(' · ');
+}
+
+// ================= strumenti sulla mappa =================
+let mode = 'point', zonePts = [], profPts = [], lastAnalysis = null;
+const MODES = { point: '📍 Profondità', zone: '⬚ Disegna zona', profile: '📈 Profilo', save: '⭐ Salva spot' };
+function renderTools() {
+  let h = Object.entries(MODES).map(([k, v]) => `<button class="tb ${mode === k ? 'on' : ''}" data-mode="${k}">${v}</button>`).join('');
+  if (mode === 'point') h += `<button class="tb go" data-act="scan">🔎 Migliori spot nell'area visibile</button>`;
+  if (mode === 'zone') h = `<button class="tb" data-mode="point">✕ Esci</button><button class="tb" data-act="undo">↶ Punto</button>` + (zonePts.length >= 3 ? `<button class="tb go" data-act="zone">🔎 Analizza la zona</button>` : '');
+  if (mode === 'profile' || mode === 'save') h = `<button class="tb" data-mode="point">✕ Annulla</button>`;
+  $('#toolRow').innerHTML = h;
+  $('#hint').textContent = { point: 'Tocca il mare per profondità e cosa pescare', zone: zonePts.length < 3 ? 'Tocca la mappa per segnare gli angoli della zona (' + zonePts.length + ')' : 'Aggiungi altri angoli o tocca "Analizza la zona"', profile: profPts.length ? 'Ora tocca il punto di arrivo' : 'Tocca il punto di partenza (es. da riva verso il largo)', save: 'Tocca il punto da salvare come spot' }[mode];
+}
+$('#toolRow').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mode) { setMode(b.dataset.mode); return; }
+  const a = b.dataset.act;
+  if (a === 'undo') { zonePts.pop(); drawZone(); renderTools(); }
+  if (a === 'zone') { const poly = zonePts.slice(); const bb = L.latLngBounds(poly); runAnalysis(bb, poly); setMode('point', true); }
+  if (a === 'scan') runAnalysis(map.getBounds(), null);
+};
+function setMode(m, keep) {
+  mode = m; profPts = [];
+  if (m === 'zone' && !keep) { zonePts = []; drawLayer.clearLayers(); }
+  if (m !== 'zone' && !keep && m === 'point') { }
+  renderTools();
+}
+function drawZone() {
+  drawLayer.clearLayers();
+  if (zonePts.length) L.polygon(zonePts, { color: '#ffb347', weight: 2, fillOpacity: .08, dashArray: '6 4' }).addTo(drawLayer);
+  zonePts.forEach(p => L.circleMarker(p, { radius: 5, color: '#ffb347', fillColor: '#fff', fillOpacity: 1 }).addTo(drawLayer));
+}
+map.on('click', e => {
+  $('#layerBox').classList.add('hidden'); $('#qres').innerHTML = '';
+  const ll = e.latlng;
+  if (mode === 'zone') { zonePts.push(ll); drawZone(); renderTools(); return; }
+  if (mode === 'profile') {
+    profPts.push(ll); L.circleMarker(ll, { radius: 6, color: '#fff', fillColor: '#2ec4b6', fillOpacity: 1 }).addTo(marks);
+    if (profPts.length === 2) { const [a, b] = profPts; setMode('point'); runProfile(a, b); } else renderTools();
+    return;
+  }
+  if (mode === 'save') { setMode('point'); pointInfo(ll, true); return; }
+  pointInfo(ll);
+});
+renderTools();
+
+function sheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').classList.remove('hidden'); $('#sheet').scrollTop = 0; }
+$('#sheetX').onclick = () => $('#sheet').classList.add('hidden');
+const loading = msg => sheet(`<p><span class="spin"></span>${esc(msg)}</p>`);
+const errBox = er => `<div class="warn">${esc(er.message || er)}</div><p class="sm mut">Controlla la connessione e riprova. Se il problema resta, il servizio EMODnet potrebbe essere temporaneamente fermo.</p>`;
+
+// ---- tocco su un punto ----
+let pointMarker = null;
+async function pointInfo(ll, saving) {
+  if (pointMarker) marks.removeLayer(pointMarker);
+  pointMarker = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#ffb347', fillOpacity: 1 }).addTo(marks);
+  loading('Leggo la profondità…');
+  const r = 0.0045, cosL = Math.cos(ll.lat * Math.PI / 180);
+  try {
+    const g = await getGrid(ll.lat - r, ll.lng - r / cosL, ll.lat + r, ll.lng + r / cosL, 11, 11);
+    const { F } = features(g); const f = F[5 * 11 + 5];
+    if (!f) { sheet(`<h3>Qui è terra</h3><p class="sm mut">Tocca un punto in mare. Sotto costa i dati hanno celle di circa 100 m, quindi il primo tratto d'acqua può risultare "terra".</p>${saving ? spotForm(ll, null) : ''}`); bindSpotForm(ll, null); return; }
+    f.lat = ll.lat; f.lng = ll.lng;
+    const m = nowMonth();
+    const techs = TECH.filter(t => t.mezzi.includes(S.mezzo) && !t.noSpot).map(t => ({ t, s: scoreCell(f, t, S.mezzo) || depthFit(f.d, t) * .35 })).filter(x => x.s > .05).sort((a, b) => b.s - a.s).slice(0, 3);
+    const fish = FISH.filter(x => x.m[m] > 0 && f.d >= x.d[0] - 2 && f.d <= x.d[1] + 5 && x.tec.some(id => TECH_BY[id].mezzi.includes(S.mezzo))).sort((a, b) => b.m[m] - a.m[m]).slice(0, 8);
+    let h = `<div class="row" style="align-items:flex-end;gap:14px"><div><div class="big">${fmt(f.d, f.d < 20 ? 1 : 0)} m</div><div class="sm mut">profondità media</div></div>
+      <div class="sm">${f.shoal ? '⛰️ <b>Secca</b>: risale di ' + fmt(f.rise) + ' m<br>' : ''}${f.relief > 4 + .22 * f.d ? '📉 <b>Scalino</b>: ' + fmt(f.mn) + '–' + fmt(f.mx) + ' m qui intorno<br>' : ''}${isFinite(f.dist) ? '🏝️ ' + (f.landAdj ? 'sotto costa' : fmtD(f.dist) + ' da riva') : '🌊 lontano dalla costa'}<br>↘️ pendenza ${fmt(f.slope, 1)}°</div></div>`;
+    if (saving) h += spotForm(ll, f);
+    h += `<h3 style="margin-top:14px">Cosa fare qui · ${MEZZI[S.mezzo]}</h3>`;
+    h += techs.length ? techs.map(({ t, s }) => `<div class="res"><div class="num" style="background:${tcol(t)}">${t.ico}</div><div style="flex:1"><b>${t.n}</b> <span class="sm mut">${qual(s)}</span><div class="sm mut">${esc(whyText(f, t) || 'profondità adatta')}</div><div>${speciesFor(t, f.d, m, 4).map(x => `<span class="chip a" data-fish="${x.id}">${x.n}</span>`).join('')}</div></div></div>`).join('')
+      : `<p class="sm mut">Con ${MEZZI[S.mezzo].toLowerCase()} questa profondità non è la più adatta. ${S.mezzo === 'riva' ? 'Da riva conta solo il primo tratto di mare: tocca vicino alla costa.' : 'Prova a cambiare mezzo in alto.'}</p>`;
+    if (fish.length) h += `<h3 style="margin-top:12px">Pesci di stagione a questa profondità</h3><div>${fish.map(x => `<span class="chip ${x.m[m] === 2 ? 'on' : ''}" data-fish="${x.id}">${x.n}</span>`).join('')}</div>`;
+    h += `<div class="row wrap" style="margin-top:12px">${saving ? '' : `<button class="btn p" id="pSave">⭐ Salva spot</button>`}<button class="btn" id="pMeteo">🌅 Quando andare qui</button><button class="btn" id="pProf">📈 Profilo da qui</button></div>
+      <p class="sm mut" style="margin-top:10px">Dati EMODnet, celle di circa 100 m: sotto costa la profondità reale può essere diversa.</p>`;
+    sheet(h);
+    if (saving) bindSpotForm(ll, f);
+    const ps = $('#pSave'); if (ps) ps.onclick = () => { sheet(spotForm(ll, f)); bindSpotForm(ll, f); };
+    $('#pMeteo').onclick = () => { meteoPlace = { lat: ll.lat, lng: ll.lng, name: 'Punto sulla mappa' }; go('meteo'); };
+    $('#pProf').onclick = () => { setMode('profile'); profPts = [ll]; renderTools(); toast('Ora tocca il punto di arrivo'); };
+  } catch (er) { sheet(errBox(er) + (saving ? spotForm(ll, null) : '')); if (saving) bindSpotForm(ll, null); }
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-fish]'); if (c) fishDetail(c.dataset.fish); const t = e.target.closest('[data-tech]'); if (t) techDetail(t.dataset.tech); });
+
+// ---- salvataggio spot ----
+function spotForm(ll, f) {
+  return `<div class="card" style="margin-top:12px"><h3>⭐ Nuovo spot</h3>
+   <label class="f">Nome</label><input id="sfName" placeholder="Es. Punta dello scoglio" value="">
+   <label class="f">Note (fondale, accesso, parcheggio…)</label><textarea id="sfNote" placeholder="Es. posidonia fino a 8 m, poi sabbia"></textarea>
+   <div class="sm mut" style="margin:6px 0">${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}${f ? ' · ' + fmt(f.d, 1) + ' m' : ''} · ${MEZZI[S.mezzo]}</div>
+   <button class="btn p" id="sfOk">Salva</button></div>`;
+}
+function bindSpotForm(ll, f) {
+  const b = $('#sfOk'); if (!b) return;
+  setTimeout(() => $('#sfName') && $('#sfName').focus(), 50);
+  b.onclick = () => {
+    const name = $('#sfName').value.trim() || 'Spot ' + (S.spots.length + 1);
+    S.spots.unshift({ id: uid(), name, note: $('#sfNote').value.trim(), lat: ll.lat, lng: ll.lng, mezzo: S.mezzo, at: Date.now(),
+      f: f ? { d: +f.d.toFixed(1), relief: +f.relief.toFixed(1), slope: +f.slope.toFixed(1), shoal: f.shoal, landAdj: f.landAdj, dist: isFinite(f.dist) ? Math.round(f.dist) : null } : null });
+    save(); drawSpots(); toast('Spot salvato ⭐'); $('#sheet').classList.add('hidden');
+  };
+}
+function drawSpots() {
+  spotLayer.clearLayers();
+  S.spots.forEach(s => L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: '<div class="star">⭐</div>', iconSize: [24, 24], iconAnchor: [12, 12] }) })
+    .on('click', ev => { L.DomEvent.stop(ev); openSpot(s.id); }).addTo(spotLayer));
+}
+drawSpots();
+function openSpot(id) {
+  const s = S.spots.find(x => x.id === id); if (!s) return;
+  go('map'); map.setView([s.lat, s.lng], Math.max(map.getZoom(), 14));
+  const c = S.catches.filter(x => x.spot === id);
+  sheet(`<h3>⭐ ${esc(s.name)}</h3><div class="sm mut">${MEZZI[s.mezzo] || ''}${s.f ? ' · ' + fmt(s.f.d, 1) + ' m' + (s.f.shoal ? ' · secca' : '') : ''} · salvato il ${new Date(s.at).toLocaleDateString('it-IT')}</div>
+   ${s.note ? `<p>${esc(s.note)}</p>` : ''}<p class="sm">${c.length ? '🐟 ' + c.length + ' catture registrate qui' : 'Nessuna cattura registrata qui'}</p>
+   <div class="row wrap"><button class="btn p" data-sact="meteo">🌅 Quando andare</button><button class="btn" data-sact="similar">🔎 Trova spot simili vicino</button><button class="btn" data-sact="info">📍 Profondità e consigli</button><button class="btn" data-sact="nav">🧭 Portami qui</button></div>`);
+  $('#sheetBody').onclick = e => {
+    const a = e.target.closest('[data-sact]'); if (!a) return;
+    if (a.dataset.sact === 'meteo') { meteoPlace = { lat: s.lat, lng: s.lng, name: s.name }; go('meteo'); }
+    if (a.dataset.sact === 'similar') findSimilar(s);
+    if (a.dataset.sact === 'info') { $('#sheetBody').onclick = null; pointInfo(L.latLng(s.lat, s.lng)); }
+    if (a.dataset.sact === 'nav') location.href = `https://maps.apple.com/?daddr=${s.lat},${s.lng}`;
+  };
+}
+
+// ---- analisi di una zona ----
+function inPoly(lat, lng, poly) {
+  let ins = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (((a.lat > lat) !== (b.lat > lat)) && (lng < (b.lng - a.lng) * (lat - a.lat) / (b.lat - a.lat) + a.lng)) ins = !ins;
+  }
+  return ins;
+}
+async function runAnalysis(bb, poly, scorer, title) {
+  $('#sheetBody').onclick = null;
+  const s = bb.getSouth(), n = bb.getNorth(), w = bb.getWest(), e = bb.getEast();
+  const latC = (s + n) / 2, Wm = (e - w) * 111320 * Math.cos(latC * Math.PI / 180), Hm = (n - s) * 111320;
+  if (Math.hypot(Wm, Hm) > 45000) { sheet('<h3>Zona troppo grande</h3><p class="sm mut">Avvicinati un po\' (zona entro circa 30 km) per un\'analisi precisa del fondale.</p>'); return; }
+  if (Math.hypot(Wm, Hm) < 300) { sheet('<p class="sm mut">Zona troppo piccola: allarga il perimetro.</p>'); return; }
+  const cell = Math.max(90, Math.hypot(Wm, Hm) / 60);
+  const cols = clamp(Math.round(Wm / cell), 8, 64), rows = clamp(Math.round(Hm / cell), 8, 64);
+  loading('Analizzo il fondale della zona…');
+  try {
+    const g = await getGrid(s, w, n, e, cols, rows);
+    const fe = features(g);
+    lastAnalysis = { g, fe, poly, scorer, title, reuse() { return this; } };
+    showAnalysis(lastAnalysis);
+  } catch (er) { sheet(errBox(er)); }
+}
+function showAnalysis(A) {
+  const { g, fe, poly, scorer, title } = A, F = fe.F, m = nowMonth();
+  drawHeat(g, poly);
+  const techs = TECH.filter(t => t.mezzi.includes(S.mezzo) && !t.noSpot);
+  const cand = [];
+  let sea = 0, dmin = 1e9, dmax = 0;
+  for (const f of F) {
+    if (!f || (poly && !inPoly(f.lat, f.lng, poly))) continue;
+    sea++; dmin = Math.min(dmin, f.d); dmax = Math.max(dmax, f.d);
+    if (scorer) { const sc = scorer(f); if (sc.s > .3) cand.push({ f, t: sc.t, s: sc.s }); continue; }
+    for (const t of techs) { const sc = scoreCell(f, t, S.mezzo); if (sc > .35) cand.push({ f, t, s: sc }); }
+  }
+  cand.sort((a, b) => b.s - a.s);
+  const minD = Math.max(280, 2.6 * Math.max(fe.dx, fe.dy)), pick = [];
+  const far = c => !pick.some(p => map.distance([p.f.lat, p.f.lng], [c.f.lat, c.f.lng]) < minD);
+  if (scorer) { for (const c of cand) { if (pick.length >= 12) break; if (far(c)) pick.push(c); } }
+  else {
+    // a turno tra le tecniche, così escono spot diversi (max 3 per tecnica)
+    const by = {}; cand.forEach(c => (by[c.t.id] = by[c.t.id] || []).push(c));
+    const order = Object.keys(by).sort((a, b) => by[b][0].s - by[a][0].s);
+    for (let round = 0; round < 3 && pick.length < 12; round++) for (const id of order) {
+      if (pick.length >= 12) break;
+      const c = by[id].find(far); if (c && c.s > .45 - round * .05) pick.push(c);
+    }
+    pick.sort((a, b) => b.s - a.s);
+  }
+  marks.clearLayers(); pointMarker = null;
+  pick.forEach((p, i) => L.marker([p.f.lat, p.f.lng], { icon: L.divIcon({ className: '', html: `<div class="pin" style="background:${tcol(p.t)}">${i + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) })
+    .on('click', ev => { L.DomEvent.stop(ev); const el = document.getElementById('res' + i); if (el) { $('#sheet').classList.remove('hidden'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }).addTo(marks));
+  if (poly) drawZone();
+  let h = `<h3>${esc(title || (poly ? 'Migliori spot nella tua zona' : 'Migliori spot nell\'area'))} · ${MEZZI[S.mezzo]}</h3>`;
+  if (!sea) h += '<p class="sm mut">Nella zona non c\'è mare: sposta la mappa sulla costa.</p>';
+  else {
+    h += `<div class="sm mut">Fondali da ${fmt(dmin, 1)} a ${fmt(dmax)} m · ${MONTHS[m]} · dati ${g.src}</div>`;
+    if (!pick.length) h += `<p class="sm">Nessun punto adatto a ${MEZZI[S.mezzo].toLowerCase()} in questa zona. ${S.mezzo === 'riva' ? 'Da riva serve che la zona tocchi la costa.' : S.mezzo === 'sup' ? 'Col SUP considero solo il primo km dalla costa.' : ''} Prova con un altro mezzo.</p>`;
+    h += pick.map((p, i) => `<div class="res" id="res${i}"><div class="num" style="background:${tcol(p.t)}">${i + 1}</div><div style="flex:1">
+      <b>${p.t.ico} ${p.t.n}</b> <span class="sm mut">· ${fmt(p.f.d, p.f.d < 20 ? 1 : 0)} m · ${qual(p.s)}</span>
+      <div class="sm mut">${esc(whyText(p.f, p.t))}</div>
+      <div>${speciesFor(p.t, p.f.d, m).map(x => `<span class="chip a" data-fish="${x.id}">${x.n}</span>`).join('')}</div>
+      <div class="row" style="margin-top:6px"><button class="btn s" data-go="${i}">Vai</button><button class="btn s" data-sv="${i}">⭐ Salva</button><button class="btn s" data-tech="${p.t.id}">Montatura</button></div></div></div>`).join('');
+    h += `<p class="sm mut" style="margin-top:10px">Sono spot ipotetici calcolati da profondità, scalini e secche (celle di ~${Math.round(Math.max(fe.dx, fe.dy))} m). Il tipo di fondale (roccia, posidonia, sabbia) va verificato sul posto o guardando il satellite.</p>`;
+  }
+  sheet(h);
+  $('#sheetBody').onclick = e => {
+    const gb = e.target.closest('[data-go]'), sv = e.target.closest('[data-sv]');
+    if (gb) { const p = pick[+gb.dataset.go]; map.setView([p.f.lat, p.f.lng], Math.max(map.getZoom(), 15)); }
+    if (sv) { const p = pick[+sv.dataset.sv]; const ll = L.latLng(p.f.lat, p.f.lng); sheet(spotForm(ll, p.f)); $('#sfName').value = p.t.n + ' ' + fmt(p.f.d) + ' m'; bindSpotForm(ll, p.f); }
+  };
+}
+const DCOL = [[3, '#bff3ee'], [6, '#7fe0d6'], [10, '#3cc4c0'], [20, '#1f9fb3'], [30, '#1a7ca5'], [50, '#1d5a91'], [100, '#203f78'], [200, '#1d2a5c'], [1e9, '#140f3b']];
+function drawHeat(g, poly) {
+  LAY.heat.l.clearLayers();
+  const cv = document.createElement('canvas'); cv.width = g.cols; cv.height = g.rows;
+  const cx = cv.getContext('2d'), im = cx.createImageData(g.cols, g.rows);
+  for (let y = 0; y < g.rows; y++) for (let x = 0; x < g.cols; x++) {
+    const d = g.z[y * g.cols + x]; if (isNaN(d)) continue;
+    const lat = g.n - (y + .5) * (g.n - g.s) / g.rows, lng = g.w + (x + .5) * (g.e - g.w) / g.cols;
+    if (poly && !inPoly(lat, lng, poly)) continue;
+    const c = DCOL.find(c => d <= c[0])[1];
+    im.data.set([parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), 165], (y * g.cols + x) * 4);
+  }
+  cx.putImageData(im, 0, 0);
+  L.imageOverlay(cv.toDataURL(), [[g.s, g.w], [g.n, g.e]], { className: 'px', opacity: .8, interactive: false }).addTo(LAY.heat.l);
+  $('#legend').innerHTML = '<b>m</b>' + DCOL.map((c, i) => `<div><i style="background:${c[1]}"></i>${c[0] < 1e8 ? c[0] : '200+'}</div>`).join('');
+  $('#legend').classList.toggle('hidden', !S.layers.heat);
+  if (!S.layers.heat) toast('Attiva "Mappa profondità" dai livelli per vedere i colori');
+}
+
+// ---- spot simili ----
+function findSimilar(spot) {
+  if (!spot.f) { toast('Questo spot non ha dati di profondità'); return; }
+  const r = 0.03, cosL = Math.cos(spot.lat * Math.PI / 180), d0 = spot.f.d;
+  const bb = L.latLngBounds([spot.lat - r, spot.lng - r / cosL], [spot.lat + r, spot.lng + r / cosL]);
+  map.fitBounds(bb);
+  const techs = TECH.filter(t => t.mezzi.includes(S.mezzo) && !t.noSpot);
+  const scorer = f => {
+    if (map.distance([f.lat, f.lng], [spot.lat, spot.lng]) < 250) return { s: 0 };
+    let s = Math.exp(-Math.abs(f.d - d0) / (.25 * d0 + 2));
+    s *= (f.shoal === spot.f.shoal ? 1 : .6) * (f.landAdj === spot.f.landAdj ? 1 : .5);
+    s *= Math.exp(-Math.abs(f.relief - spot.f.relief) / (spot.f.relief + 4));
+    let best = techs[0], bs = -1; for (const t of techs) { const v = depthFit(f.d, t) * structFit(f, t); if (v > bs) { bs = v; best = t; } }
+    if (S.mezzo === 'riva' && !f.landAdj) s = 0;
+    if (best && best.max[S.mezzo] && f.dist > best.max[S.mezzo]) s *= .3;
+    return { s, t: best || TECH[0] };
+  };
+  runAnalysis(bb, null, scorer, 'Spot simili a "' + spot.name + '"');
+}
+
+// ---- profilo del fondale ----
+async function runProfile(a, b) {
+  loading('Calcolo il profilo del fondale…');
+  const pad = .002, s = Math.min(a.lat, b.lat) - pad, n = Math.max(a.lat, b.lat) + pad, w = Math.min(a.lng, b.lng) - pad, e = Math.max(a.lng, b.lng) + pad;
+  const L1 = map.distance(a, b);
+  const Wm = (e - w) * 111320 * Math.cos((s + n) / 2 * Math.PI / 180), Hm = (n - s) * 111320;
+  const cell = Math.max(80, Math.max(Wm, Hm) / 64);
+  const cols = clamp(Math.round(Wm / cell), 4, 64), rows = clamp(Math.round(Hm / cell), 4, 64);
+  L.polyline([a, b], { color: '#2ec4b6', weight: 3 }).addTo(marks);
+  try {
+    const g = await getGrid(s, w, n, e, cols, rows);
+    const N = 90, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, lat = a.lat + (b.lat - a.lat) * t, lng = a.lng + (b.lng - a.lng) * t;
+      const x = clamp(Math.floor((lng - w) / (e - w) * cols), 0, cols - 1), y = clamp(Math.floor((n - lat) / (n - s) * rows), 0, rows - 1);
+      pts.push({ x: t * L1, d: g.z[y * cols + x] });
+    }
+    const sea = pts.filter(p => !isNaN(p.d)); if (!sea.length) { sheet('<p>Il tracciato è tutto su terra.</p>'); return; }
+    const maxD = Math.max(...sea.map(p => p.d)), minD = Math.min(...sea.map(p => p.d));
+    let drop = { v: 0 };
+    for (let i = 5; i < pts.length; i++) { const p = pts[i], q = pts[i - 5]; if (!isNaN(p.d) && !isNaN(q.d) && Math.abs(p.d - q.d) > drop.v) drop = { v: Math.abs(p.d - q.d), i, from: q.d, to: p.d, x: p.x }; }
+    const W = 340, H = 170, pl = 34, pb = 20, sx = x => pl + x / L1 * (W - pl - 6), sy = d => 8 + (isNaN(d) ? 0 : d / maxD * (H - pb - 10));
+    let path = '', open = false;
+    pts.forEach(p => { if (isNaN(p.d)) { open = false; return; } path += (open ? 'L' : 'M') + sx(p.x).toFixed(1) + ',' + sy(p.d).toFixed(1); open = true; });
+    const area = `M${sx(0)},8 ` + pts.map(p => `L${sx(p.x).toFixed(1)},${sy(isNaN(p.d) ? 0 : p.d).toFixed(1)}`).join(' ') + ` L${sx(L1)},8 Z`;
+    const ticks = [0, .25, .5, .75, 1].map(f => `<line x1="${pl}" x2="${W - 6}" y1="${sy(maxD * f)}" y2="${sy(maxD * f)}" stroke="#21445c" stroke-width=".6"/><text x="${pl - 4}" y="${sy(maxD * f) + 3}" fill="#8fb0c2" font-size="9" text-anchor="end">${fmt(maxD * f)}</text>`).join('');
+    const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%"><rect x="${pl}" y="8" width="${W - pl - 6}" height="${H - pb - 10}" fill="#0b2130"/>${ticks}
+      <path d="${area}" fill="#1f6f99" opacity=".55"/><path d="${path}" fill="none" stroke="#2ec4b6" stroke-width="2"/>
+      ${drop.v > 3 ? `<circle cx="${sx(drop.x)}" cy="${sy(drop.to)}" r="4" fill="#ffb347"/>` : ''}
+      <text x="${pl}" y="${H - 4}" fill="#8fb0c2" font-size="9">0</text><text x="${W - 6}" y="${H - 4}" fill="#8fb0c2" font-size="9" text-anchor="end">${fmtD(L1)}</text></svg>`;
+    const tips = [];
+    for (const t of TECH.filter(t => t.mezzi.includes(S.mezzo) && !t.noSpot)) { const seg = sea.filter(p => p.d >= t.id_[0] && p.d <= t.id_[1]); if (seg.length >= 3) tips.push(`<span class="chip" data-tech="${t.id}">${t.ico} ${t.n}: ${fmtD(seg[0].x)}–${fmtD(seg[seg.length - 1].x)}</span>`); }
+    sheet(`<h3>📈 Profilo del fondale</h3><div class="sm mut">Lunghezza ${fmtD(L1)} · da ${fmt(minD, 1)} a ${fmt(maxD)} m</div>${svg}
+      ${drop.v > 3 ? `<p class="sm">🟠 Salto più marcato: da ${fmt(drop.from)} a ${fmt(drop.to)} m a ${fmtD(drop.x)} dalla partenza. È lì che si concentrano spesso i predatori.</p>` : '<p class="sm">Fondale regolare, senza salti marcati.</p>'}
+      ${tips.length ? `<h3>Dove pescare lungo la linea · ${MEZZI[S.mezzo]}</h3><div>${tips.join('')}</div>` : ''}`);
+  } catch (er) { sheet(errBox(er)); }
+}
+
+// ================= navigazione =================
+function go(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'map') setTimeout(() => map.invalidateSize(), 50);
+  if (v === 'spot') renderSpots();
+  if (v === 'meteo') renderMeteo();
+  if (v === 'fish') renderFish();
+  if (v === 'tech') renderTech();
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); };
+
+// ================= foto dei pesci (Wikipedia) =================
+function fishSVG(f) {
+  return `<svg viewBox="0 0 200 100"><defs><linearGradient id="g${f.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f.col}" stop-opacity=".95"/><stop offset="1" stop-color="#e8eef0"/></linearGradient></defs>
+   <path d="M20 50 C50 15 120 12 160 42 L190 22 L182 50 L190 78 L160 58 C120 88 50 85 20 50Z" fill="url(#g${f.id})"/><circle cx="45" cy="45" r="5" fill="#0b2130"/><circle cx="46" cy="44" r="1.6" fill="#fff"/></svg>`;
+}
+async function fishImg(f) {
+  if (S.img[f.id] !== undefined) return S.img[f.id];
+  for (const [lang, title] of [['it', f.lat], ['en', f.lat]]) {
+    try {
+      const r = await fetchT(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, 12000);
+      if (!r.ok) continue; const j = await r.json();
+      const src = j.thumbnail && j.thumbnail.source;
+      if (src) { const v = { src: src.replace(/\/(\d+)px-/, '/800px-'), page: j.content_urls && j.content_urls.mobile && j.content_urls.mobile.page }; S.img[f.id] = v; save(); return v; }
+    } catch (e) { }
+  }
+  return null;
+}
+async function paintImg(el, f) {
+  const v = await fishImg(f); if (!v || !el.isConnected) return;
+  const im = new Image(); im.onload = () => { el.style.backgroundImage = `url("${v.src}")`; el.innerHTML = ''; }; im.onerror = () => { const alt = v.src.replace('/800px-', '/400px-'); if (alt !== v.src) el.style.backgroundImage = `url("${alt}")`; }; im.src = v.src;
+}
+
+// ================= PESCI =================
+let fishFilter = 'season';
+function renderFish() {
+  const m = nowMonth();
+  const list = FISH.filter(f => fishFilter === 'all' ? true : fishFilter === 'season' ? f.m[m] > 0 : f.tec.some(id => TECH_BY[id].mezzi.includes(fishFilter)))
+    .sort((a, b) => fishFilter === 'season' ? b.m[m] - a.m[m] : a.n.localeCompare(b.n));
+  $('#fishView').innerHTML = `<h1>Pesci</h1><p class="sub">Schede con foto, periodo, profondità, esche e montature.</p>
+   <div class="filters">${[['season', '📅 In stagione ora'], ['all', 'Tutti'], ['riva', '🧍 Da riva'], ['sup', '🏄 SUP'], ['gommone', '🚤 Gommone']].map(([k, v]) => `<span class="chip ${fishFilter === k ? 'on' : ''}" data-ff="${k}">${v}</span>`).join('')}</div>
+   <div class="grid2">${list.map(f => `<div class="fcard" data-fish="${f.id}"><div class="fimg" data-img="${f.id}">${fishSVG(f)}</div><div class="t"><b>${f.n}${f.m[m] === 2 ? ' 🔥' : ''}</b><i>${f.lat}</i></div></div>`).join('')}</div>
+   <p class="sm mut" style="margin-top:12px">🔥 = periodo migliore adesso. Foto da Wikipedia / Wikimedia Commons.</p>`;
+  $('#fishView').querySelectorAll('[data-img]').forEach(el => paintImg(el, FISH_BY[el.dataset.img]));
+  $('#fishView').querySelector('.filters').onclick = e => { const c = e.target.closest('[data-ff]'); if (c) { fishFilter = c.dataset.ff; renderFish(); } };
+}
+function monthsBar(arr) { const m = nowMonth(); return `<div class="months">${arr.map((v, i) => `<div class="m${v} ${i === m ? 'now' : ''}">${MONTHS[i][0]}</div>`).join('')}</div>`; }
+function fishDetail(id) {
+  const f = FISH_BY[id]; if (!f) return; const m = nowMonth();
+  const techs = f.tec.map(t => TECH_BY[t]).filter(Boolean);
+  const mine = S.catches.filter(c => c.fish === id);
+  modal(`<div class="hero" id="fHero">${fishSVG(f)}</div><div class="credit" id="fCred"></div>
+   <h1>${f.n}</h1><div class="sm mut"><i>${f.lat}</i>${f.alt ? ' · detto anche ' + f.alt : ''}</div>
+   <p>${esc(f.desc)}</p>
+   <div class="kv"><div><b>${f.d[0]}–${f.d[1]} m</b><span>profondità</span></div><div><b>${f.t ? f.t[0] + '–' + f.t[1] + '°' : '–'}</b><span>acqua preferita</span></div><div><b>${f.min ? f.min + ' cm' : 'verifica'}</b><span>taglia minima</span></div></div>
+   <h2>Quando</h2>${monthsBar(f.m)}<p class="sm">${f.m[m] === 2 ? '🔥 Adesso è il periodo migliore.' : f.m[m] === 1 ? 'Adesso si può prendere.' : 'Adesso è raro sotto costa.'} Ora migliore: <b>${esc(f.ora)}</b>.</p>
+   <h2>Dove e con che mare</h2><p class="sm">${esc(f.mare)}</p>
+   <h2>Esche</h2><p class="sm">${esc(f.esche)}</p>
+   <h2>Tecniche</h2>${techs.map(t => `<div class="card" data-tech="${t.id}"><b>${t.ico} ${t.n}</b> <span class="sm mut">${t.mezzi.map(x => MEZZI[x]).join(' · ')}</span><div class="sm mut">${esc(t.mont[0].t)} — tocca per la montatura</div></div>`).join('')}
+   <div class="info">💡 ${esc(f.tip)}</div>
+   ${mine.length ? `<p class="sm">Le tue catture: ${mine.length}, la più grande ${fmt(Math.max(...mine.map(c => c.cm || 0)))} cm.</p>` : ''}
+   <p class="sm mut">Le taglie minime e i fermi possono cambiare e variare per zona: verifica sempre le norme aggiornate.</p>`);
+  fishImg(f).then(v => { const h = $('#fHero'); if (v && h) { h.style.backgroundImage = `url("${v.src}")`; h.innerHTML = ''; $('#fCred').innerHTML = `Foto: Wikimedia Commons · <a href="${v.page || '#'}" target="_blank" rel="noopener">fonte e licenza</a>`; } });
+}
+
+// ================= TECNICHE =================
+function rigSVG(parts) {
+  const H = 40 * parts.length + 16, W = 320, X = 34;
+  let y = 16, out = '';
+  parts.forEach((p, i) => {
+    const l = p.toLowerCase(); let ic;
+    if (/piombo/.test(l)) ic = `<path d="M${X} ${y - 9} C${X + 9} ${y + 2} ${X + 7} ${y + 11} ${X} ${y + 11} C${X - 7} ${y + 11} ${X - 9} ${y + 2} ${X} ${y - 9}Z" fill="#9aa6ad"/>`;
+    else if (/amo|assist|ancoretta/.test(l)) ic = `<path d="M${X} ${y - 9} L${X} ${y + 5} C${X} ${y + 12} ${X - 9} ${y + 12} ${X - 9} ${y + 4} L${X - 6} ${y + 1}" fill="none" stroke="#d9e2e6" stroke-width="2.2"/>`;
+    else if (/girell|moschett|split|perlin/.test(l)) ic = `<circle cx="${X}" cy="${y - 3}" r="3.5" fill="none" stroke="#d9e2e6" stroke-width="1.6"/><circle cx="${X}" cy="${y + 4}" r="3.5" fill="none" stroke="#d9e2e6" stroke-width="1.6"/>`;
+    else if (/galleggiante/.test(l)) ic = `<path d="M${X} ${y - 12} L${X + 6} ${y + 2} L${X} ${y + 10} L${X - 6} ${y + 2}Z" fill="#ff6b4a"/><rect x="${X - 1}" y="${y - 16}" width="2" height="5" fill="#ffd166"/>`;
+    else if (/minnow|egi|jig|inchiku|wtd|totanar|sabiki|popper|gomma|calamaro|cefalo|polpara/.test(l)) ic = `<path d="M${X - 4} ${y - 9} C${X + 9} ${y - 6} ${X + 9} ${y + 6} ${X} ${y + 11} C${X - 9} ${y + 6} ${X - 9} ${y - 4} ${X - 4} ${y - 9}Z" fill="#2ec4b6"/><circle cx="${X - 2}" cy="${y - 4}" r="1.6" fill="#07141e"/>`;
+    else if (/luce/.test(l)) ic = `<rect x="${X - 3}" y="${y - 9}" width="6" height="18" rx="3" fill="#7bff9a"/>`;
+    else if (/nodo/.test(l)) ic = `<circle cx="${X}" cy="${y}" r="4" fill="#ffb347"/>`;
+    else ic = `<circle cx="${X}" cy="${y}" r="3" fill="#8fb0c2"/>`;
+    if (i < parts.length - 1) out += `<line x1="${X}" y1="${y}" x2="${X}" y2="${y + 40}" stroke="#6f8fa1" stroke-width="1.4" ${/bracciolo|finale|leader|shock/.test(parts[i + 1].toLowerCase()) ? '' : ''}/>`;
+    out += ic + `<text x="${X + 22}" y="${y + 4}" fill="#e7f1f6" font-size="12.5">${esc(p)}</text>`;
+    y += 40;
+  });
+  return `<div class="rig"><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg></div>`;
+}
+function renderTech() {
+  const groups = Object.keys(MEZZI);
+  $('#techView').innerHTML = `<h1>Tecniche e montature</h1><p class="sub">Attrezzatura, montature disegnate e quando usarle.</p>` +
+    groups.map(g => `<h2>${g === 'riva' ? '🧍' : g === 'sup' ? '🏄' : '🚤'} ${MEZZI[g]}</h2>` + TECH.filter(t => t.mezzi.includes(g)).map(t => `<div class="card" data-tech="${t.id}"><div class="row"><b style="flex:1">${t.ico} ${t.n}</b><span class="sm mut">${t.d[0]}–${t.d[1]} m</span></div><div class="sm mut">${esc(t.quando)}</div></div>`).join('')).join('') +
+    `<h2>⚠️ Regole e sicurezza</h2><div class="card sm">
+     • In Italia la pesca sportiva in mare richiede la comunicazione/registrazione prevista dal Ministero: verifica gli obblighi aggiornati prima di uscire.<br>
+     • Rispetta taglie minime, limiti di cattura giornalieri, fermi e i divieti delle Aree Marine Protette e dei porti.<br>
+     • D'estate stai alla larga dalle zone di balneazione e segui le ordinanze della Capitaneria di porto.<br>
+     • SUP: giubbotto o cintura di galleggiamento, leash, telefono in sacca stagna, mai con vento di terra. Avvisa sempre qualcuno.<br>
+     • Gommone: dotazioni di sicurezza adeguate alla distanza dalla costa e bollettino meteo controllato prima di partire.</div>`;
+}
+function techDetail(id) {
+  const t = TECH_BY[id]; if (!t) return; const m = nowMonth();
+  const fish = FISH.filter(f => f.tec.includes(id)).sort((a, b) => b.m[m] - a.m[m]);
+  modal(`<h1>${t.ico} ${t.n}</h1><div class="sm mut">${t.mezzi.map(x => MEZZI[x]).join(' · ')} · fondali ${t.d[0]}–${t.d[1]} m (ideale ${t.id_[0]}–${t.id_[1]} m)</div>
+   <p>${esc(t.desc)}</p><div class="info">🕒 ${esc(t.quando)}</div>
+   <h2>Attrezzatura</h2><div class="card sm">${t.att.map(a => '• ' + esc(a)).join('<br>')}</div>
+   <h2>Montature</h2>${t.mont.map(mo => `<h3>${esc(mo.t)}</h3><div class="sm mut">Dall'alto (lenza madre) verso il basso (esca)</div>${rigSVG(mo.p)}`).join('')}
+   <h2>Pesci da insidiare</h2><div>${fish.map(f => `<span class="chip ${f.m[m] === 2 ? 'on' : f.m[m] ? 'a' : ''}" data-fish="${f.id}">${f.n}</span>`).join('')}</div>
+   <p class="sm mut">Evidenziati quelli in stagione adesso.</p>`);
+}
+
+// ================= QUANDO ANDARE =================
+let meteoPlace = null, meteoTech = 'auto', meteoData = null;
+function moonPhaseName(p) { return p < .03 || p > .97 ? '🌑 Luna nuova' : p < .22 ? '🌒 Crescente' : p < .28 ? '🌓 Primo quarto' : p < .47 ? '🌔 Gibbosa crescente' : p < .53 ? '🌕 Luna piena' : p < .72 ? '🌖 Gibbosa calante' : p < .78 ? '🌗 Ultimo quarto' : '🌘 Calante'; }
+function solunar(day, lat, lng) {
+  // transito e anti-transito lunare (periodi maggiori), alba e tramonto lunare (minori)
+  const t0 = new Date(day); t0.setHours(0, 0, 0, 0);
+  let mx = { a: -9 }, mn = { a: 9 };
+  for (let k = 0; k < 24 * 6; k++) { const t = new Date(t0.getTime() + k * 600000); const a = SunCalc.getMoonPosition(t, lat, lng).altitude; if (a > mx.a) mx = { a, t }; if (a < mn.a) mn = { a, t }; }
+  const mt = SunCalc.getMoonTimes(t0, lat, lng);
+  return { major: [mx.t, mn.t], minor: [mt.rise, mt.set].filter(Boolean) };
+}
+const dirTxt = deg => deg == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(deg / 45) % 8];
+function safety(mezzo, h) {
+  const w = h.wind, gu = h.gust, wv = h.wave;
+  if (mezzo === 'sup') { if ((w ?? 0) > 10 || (gu ?? 0) > 15 || (wv ?? 0) > .4) return { ok: false, msg: 'SUP sconsigliato: vento o onda troppo forti' }; }
+  if (mezzo === 'gommone') { if ((w ?? 0) > 18 || (gu ?? 0) > 25 || (wv ?? 0) > 1.2) return { ok: false, msg: 'Uscita in gommone sconsigliata' }; }
+  if (mezzo === 'riva' && (wv ?? 0) > 2.5) return { ok: false, msg: 'Mare molto grosso: attenzione sugli scogli' };
+  return { ok: true };
+}
+function hourScore(t, h, ctx) {
+  // luce
+  const tm = h.t.getTime(), sr = ctx.sun.sunrise.getTime(), ss = ctx.sun.sunset.getTime(), H = 3600000;
+  let light; const night = tm < sr - H * 1 || tm > ss + H * 1.2;
+  if ((tm >= sr - H && tm <= sr + 1.6 * H) || (tm >= ss - 1.6 * H && tm <= ss + 1.2 * H)) light = 1; else light = night ? t.night : t.day;
+  if (light <= 0) return { s: 0, why: [] };
+  const why = [];
+  if (light === 1) why.push(tm < (sr + ss) / 2 ? 'alba' : 'tramonto');
+  // mare
+  const wv = h.wave, [lo, hi, mx] = t.sea; let sea = 1;
+  if (wv != null) {
+    if (wv > mx) sea = .15; else if (wv > hi) sea = .55; else if (wv < lo) sea = .65; else sea = 1;
+    if (t.id === 'surfcasting' || t.id === 'spinning' || t.id === 'ledgering') if (h.wavePrevMax != null && h.wavePrevMax > wv + .35 && h.wavePrevMax > .9 && wv <= hi + .3) { sea = Math.max(sea, 1) * 1.25; why.push('mare in scaduta'); }
+  }
+  // vento (deriva e lancio)
+  let wind = 1; if (h.wind != null) { if (h.wind > 20) wind = .4; else if (h.wind > 14) wind = .7; if ((t.fam === 'fondo' || t.fam === 'jig') && h.wind < 3) wind *= .9; }
+  // sole/luna
+  let bonus = 0;
+  if (ctx.sol.major.some(x => x && Math.abs(x - h.t) < H)) { bonus += .14; why.push('luna al transito'); }
+  else if (ctx.sol.minor.some(x => x && Math.abs(x - h.t) < .75 * H)) { bonus += .07; why.push('sorgere/tramonto lunare'); }
+  if (h.dp != null) { if (h.dp <= -.5 && h.dp >= -3) { bonus += .08; why.push('pressione in lieve calo'); } else if (h.dp < -4 || h.dp > 3) bonus -= .1; }
+  const ph = ctx.moon.phase; if (t.id === 'totanara' || t.id === 'eging') { if (ph < .1 || ph > .9) { bonus += .06; why.push('luna nuova'); } }
+  const sf = safety(ctx.mezzo, h);
+  const s = sf.ok ? clamp(light * Math.min(1.25, sea) * wind * (1 + bonus) * seasonFit(t, h.t.getMonth()), 0, 1.2) : 0;
+  return { s: Math.min(1, s / 1.05), why, unsafe: !sf.ok && sf.msg };
+}
+function renderMeteo() {
+  const opts = [['center', '📍 Centro della mappa'], ...S.spots.map(s => ['s:' + s.id, '⭐ ' + s.name])];
+  const cur = meteoPlace ? (meteoPlace.id ? 's:' + meteoPlace.id : 'custom') : 'center';
+  const techs = TECH.filter(t => t.mezzi.includes(S.mezzo));
+  $('#meteoView').innerHTML = `<h1>Quando andare</h1><p class="sub">Vento, mare, alba e tramonto, luna e pressione nei prossimi 7 giorni, valutati per il tuo mezzo e la tua tecnica.</p>
+   <div class="card"><label class="f" style="margin-top:0">Dove</label><select id="mPlace">${meteoPlace && !meteoPlace.id ? `<option value="custom" selected>📍 ${esc(meteoPlace.name)}</option>` : ''}${opts.map(([v, n]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+   <div class="two"><div><label class="f">Mezzo</label><select id="mMezzo">${Object.entries(MEZZI).map(([k, v]) => `<option value="${k}" ${k === S.mezzo ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+   <div><label class="f">Tecnica</label><select id="mTech"><option value="auto">La migliore ora per ora</option>${techs.map(t => `<option value="${t.id}" ${t.id === meteoTech ? 'selected' : ''}>${t.n}</option>`).join('')}</select></div></div></div>
+   <div id="mOut"><p><span class="spin"></span>Scarico le previsioni…</p></div>`;
+  $('#mPlace').onchange = e => { const v = e.target.value; meteoPlace = v === 'center' ? null : v.startsWith('s:') ? (() => { const s = S.spots.find(x => 's:' + x.id === v); return { id: s.id, lat: s.lat, lng: s.lng, name: s.name }; })() : meteoPlace; meteoData = null; renderMeteo(); };
+  $('#mMezzo').onchange = e => { S.mezzo = e.target.value; save(); renderMezzo(); meteoTech = 'auto'; renderMeteo(); };
+  $('#mTech').onchange = e => { meteoTech = e.target.value; drawMeteo(); };
+  loadMeteo();
+}
+async function loadMeteo() {
+  const p = meteoPlace || { lat: map.getCenter().lat, lng: map.getCenter().lng, name: 'Centro della mappa' };
+  const key = p.lat.toFixed(3) + ',' + p.lng.toFixed(3);
+  if (meteoData && meteoData.key === key && Date.now() - meteoData.at < 30 * 60000) { drawMeteo(); return; }
+  try {
+    const q = `latitude=${p.lat.toFixed(4)}&longitude=${p.lng.toFixed(4)}&timezone=auto&forecast_days=7&past_days=1`;
+    const [a, b] = await Promise.all([
+      fetchT(`https://api.open-meteo.com/v1/forecast?${q}&hourly=temperature_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn`).then(r => r.json()),
+      fetchT(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_direction,wave_period,sea_surface_temperature&cell_selection=sea`).then(r => r.json()).catch(() => null),
+    ]);
+    if (!a || !a.hourly) throw new Error('Previsioni non disponibili');
+    const mi = {}; if (b && b.hourly) b.hourly.time.forEach((t, i) => mi[t] = i);
+    const hours = a.hourly.time.map((ts, i) => { const j = mi[ts]; const B = b && b.hourly;
+      return { ts, t: new Date(ts), wind: a.hourly.wind_speed_10m[i], dir: a.hourly.wind_direction_10m[i], gust: a.hourly.wind_gusts_10m[i], p: a.hourly.pressure_msl[i], rain: a.hourly.precipitation[i], cloud: a.hourly.cloud_cover[i], air: a.hourly.temperature_2m[i],
+        wave: B && j != null ? B.wave_height[j] : null, wdir: B && j != null ? B.wave_direction[j] : null, per: B && j != null ? B.wave_period[j] : null, sst: B && j != null ? B.sea_surface_temperature[j] : null }; });
+    hours.forEach((h, i) => { const q6 = hours[i - 6]; h.dp = q6 && h.p != null && q6.p != null ? h.p - q6.p : null; let mx = null; for (let k = Math.max(0, i - 24); k < i; k++) if (hours[k].wave != null) mx = Math.max(mx ?? 0, hours[k].wave); h.wavePrevMax = mx; });
+    meteoData = { key, at: Date.now(), p, hours, marine: !!(b && b.hourly) };
+    drawMeteo();
+  } catch (er) { const o = $('#mOut'); if (o) o.innerHTML = `<div class="warn">Previsioni non disponibili: ${esc(er.message)}</div>`; }
+}
+function drawMeteo() {
+  const o = $('#mOut'); if (!o || !meteoData) return;
+  const { p, hours } = meteoData, mezzo = S.mezzo;
+  const techs = meteoTech === 'auto' ? TECH.filter(t => t.mezzi.includes(mezzo) && t.id !== 'sabiki') : [TECH_BY[meteoTech]];
+  const now = new Date(), today0 = new Date(now); today0.setHours(0, 0, 0, 0);
+  const days = [];
+  for (let k = 0; k < 7; k++) {
+    const d0 = new Date(today0.getTime() + k * 864e5), d1 = new Date(d0.getTime() + 864e5);
+    const hs = hours.filter(h => h.t >= d0 && h.t < d1); if (!hs.length) continue;
+    const ctx = { sun: SunCalc.getTimes(new Date(d0.getTime() + 12 * 36e5), p.lat, p.lng), moon: SunCalc.getMoonIllumination(new Date(d0.getTime() + 12 * 36e5)), sol: solunar(d0, p.lat, p.lng), mezzo };
+    const sc = hs.map(h => { let best = { s: 0, why: [], t: techs[0] }; for (const t of techs) { const r = hourScore(t, h, ctx); if (r.s > best.s) best = { ...r, t }; if (r.unsafe) best.unsafe = r.unsafe; } return { h, ...best }; });
+    // finestre migliori: ore consecutive sopra soglia
+    const thr = Math.max(.45, Math.max(...sc.map(x => x.s)) * .8), wins = [];
+    let cur = null;
+    sc.forEach(x => { if (x.s >= thr && x.h.t > now - 36e5) { if (cur && x.t === cur.t) { cur.to = x.h.t; cur.max = Math.max(cur.max, x.s); x.why.forEach(w => cur.why.add(w)); } else { cur = { from: x.h.t, to: x.h.t, t: x.t, max: x.s, why: new Set(x.why) }; wins.push(cur); } } else cur = null; });
+    wins.sort((a, b) => b.max - a.max);
+    const unsafeH = sc.filter(x => x.unsafe).length;
+    days.push({ d0, ctx, sc, wins: wins.slice(0, 3), best: Math.max(...sc.map(x => x.s)), hs, unsafeH, unsafeMsg: (sc.find(x => x.unsafe) || {}).unsafe });
+  }
+  const nowH = hours.reduce((a, h) => Math.abs(h.t - now) < Math.abs(a.t - now) ? h : a, hours[0]);
+  const sf = safety(mezzo, nowH);
+  const sst = nowH.sst;
+  const m = now.getMonth();
+  const target = FISH.filter(f => f.m[m] > 0 && f.tec.some(id => techs.some(t => t.id === id)) && (sst == null || !f.t || (sst >= f.t[0] - 1.5 && sst <= f.t[1] + 1.5))).sort((a, b) => b.m[m] - a.m[m]).slice(0, 8);
+  const col = s => s >= .75 ? '#2ec4b6' : s >= .5 ? '#7bd88f' : s >= .3 ? '#ffb347' : s > 0 ? '#8a6b4a' : '#3a2530';
+  o.innerHTML = `<div class="card"><div class="row"><b style="flex:1">Adesso · ${esc(p.name)}</b><span class="sm mut">${hhmm(nowH.t)}</span></div>
+    <div class="kv"><div><b>${fmt(nowH.wind)} kn ${dirTxt(nowH.dir)}</b><span>vento (raffiche ${fmt(nowH.gust)})</span></div><div><b>${nowH.wave != null ? fmt(nowH.wave, 1) + ' m' : '–'}</b><span>onda${nowH.per ? ' · ' + fmt(nowH.per, 0) + ' s' : ''}</span></div><div><b>${sst != null ? fmt(sst, 1) + '°' : '–'}</b><span>acqua</span></div>
+    <div><b>${fmt(nowH.p)}</b><span>hPa ${nowH.dp == null ? '' : nowH.dp < -.5 ? '↘ in calo' : nowH.dp > .5 ? '↗ in salita' : '→ stabile'}</span></div><div><b>${fmt(nowH.air)}°</b><span>aria</span></div><div><b>${moonPhaseName(days[0] ? days[0].ctx.moon.phase : 0).split(' ')[0]}</b><span>${moonPhaseName(days[0] ? days[0].ctx.moon.phase : 0).split(' ').slice(1).join(' ')}</span></div></div>
+    ${sf.ok ? '' : `<div class="warn">⚠️ ${sf.msg}.</div>`}${meteoData.marine ? '' : '<div class="info">Dati sul moto ondoso non disponibili per questo punto: scegli un punto in mare.</div>'}
+    ${mezzo === 'sup' ? '<div class="sm mut">SUP: evita sempre il vento di terra, che spinge al largo anche quando il mare sembra piatto.</div>' : ''}</div>
+   ${target.length ? `<h2>🎯 Da insidiare adesso</h2><div>${target.map(f => `<span class="chip ${f.m[m] === 2 ? 'on' : 'a'}" data-fish="${f.id}">${f.n}</span>`).join('')}</div>${sst != null ? `<p class="sm mut">Scelti per stagione, tecnica e acqua a ${fmt(sst, 1)}°.</p>` : ''}` : ''}
+   <h2>📅 Prossimi giorni</h2>
+   ${days.map((D, k) => `<div class="card day" data-day="${k}">
+     <div class="row"><b style="flex:1">${k === 0 ? 'Oggi' : k === 1 ? 'Domani' : D.d0.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric' })}</b><span class="sm mut">🌅 ${hhmm(D.ctx.sun.sunrise)} · 🌇 ${hhmm(D.ctx.sun.sunset)} · ${moonPhaseName(D.ctx.moon.phase).split(' ')[0]}</span></div>
+     <div class="bar" style="margin:8px 0 6px"><i style="width:${Math.round(D.best * 100)}%;background:${col(D.best)}"></i></div>
+     ${D.wins.length ? D.wins.map(w => `<div class="sm">🎣 <b>${hhmm(w.from)}–${hhmm(new Date(w.to.getTime() + 36e5))}</b> · ${w.t.n}${w.why.size ? ' <span class="mut">(' + [...w.why].join(', ') + ')</span>' : ''}</div>`).join('') : `<div class="sm mut">${D.unsafeH > 12 ? '⛔ ' + (D.unsafeMsg || 'Condizioni sfavorevoli') : 'Nessuna finestra davvero buona'}</div>`}
+     <div class="sm mut" style="margin-top:4px">Vento max ${fmt(Math.max(...D.hs.map(h => h.wind || 0)))} kn · onda max ${D.hs.some(h => h.wave != null) ? fmt(Math.max(...D.hs.map(h => h.wave || 0)), 1) + ' m' : '–'}</div>
+     <div class="hours hidden">${D.sc.map(x => `<i style="height:${Math.max(3, x.s * 100)}%;background:${col(x.s)}" title="${hhmm(x.h.t)}"></i>`).join('')}</div><div class="hlab hidden"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+   </div>`).join('')}
+   <p class="sm mut">Il punteggio combina luce (alba e tramonto), periodi solunari, pressione, vento, onda e stagione della tecnica. Tocca un giorno per l'andamento ora per ora. Previsioni Open-Meteo.</p>`;
+  o.querySelectorAll('.day').forEach(el => el.onclick = () => el.querySelectorAll('.hours,.hlab').forEach(x => x.classList.toggle('hidden')));
+}
+
+// ================= SPOT E CATTURE =================
+let spotTab = 'spots';
+function renderSpots() {
+  const v = $('#spotView');
+  let h = `<h1>I miei spot</h1><div class="filters"><span class="chip ${spotTab === 'spots' ? 'on' : ''}" data-st="spots">⭐ Spot (${S.spots.length})</span><span class="chip ${spotTab === 'catch' ? 'on' : ''}" data-st="catch">🐟 Catture (${S.catches.length})</span><span class="chip ${spotTab === 'stats' ? 'on' : ''}" data-st="stats">📊 Statistiche</span></div>`;
+  if (spotTab === 'spots') {
+    h += S.spots.length ? S.spots.map(s => `<div class="card"><div class="row"><b style="flex:1">⭐ ${esc(s.name)}</b><span class="sm mut">${MEZZI[s.mezzo] || ''}</span></div>
+      <div class="sm mut">${s.f ? fmt(s.f.d, 1) + ' m' + (s.f.shoal ? ' · secca' : '') + (s.f.dist != null ? ' · ' + (s.f.landAdj ? 'sotto costa' : fmtD(s.f.dist) + ' da riva') : '') : 'profondità non nota'} · ${S.catches.filter(c => c.spot === s.id).length} catture</div>
+      ${s.note ? `<div class="sm">${esc(s.note)}</div>` : ''}
+      <div class="row wrap" style="margin-top:8px"><button class="btn s p" data-so="${s.id}">Apri sulla mappa</button><button class="btn s" data-sm="${s.id}">🌅 Quando</button><button class="btn s" data-ss="${s.id}">🔎 Simili</button><button class="btn s d" data-sd="${s.id}">Elimina</button></div></div>`).join('')
+      : '<div class="card sm">Non hai ancora spot. Sulla mappa tocca <b>⭐ Salva spot</b> oppure salva uno degli spot suggeriti.</div>';
+    h += `<h2>Backup</h2><div class="row wrap"><button class="btn s" id="bExp">⬇️ Esporta spot e catture</button><label class="btn s">⬆️ Importa<input type="file" id="bImp" accept=".json,application/json" class="hidden"></label></div>`;
+  } else if (spotTab === 'catch') {
+    h += `<button class="btn p" id="addCatch" style="margin-bottom:10px">＋ Registra una cattura</button>`;
+    h += S.catches.length ? S.catches.map(c => { const f = FISH_BY[c.fish] || { n: c.fish }; const sp = S.spots.find(s => s.id === c.spot);
+      return `<div class="card"><div class="row"><b style="flex:1" data-fish="${c.fish}">🐟 ${esc(f.n)}${c.cm ? ' · ' + fmt(c.cm) + ' cm' : ''}${c.kg ? ' · ' + fmt(c.kg, 2) + ' kg' : ''}</b>${c.rel ? '<span class="chip a">rilasciato</span>' : ''}</div>
+       <div class="sm mut">${new Date(c.at).toLocaleString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}${sp ? ' · ⭐ ' + esc(sp.name) : ''}${c.tech ? ' · ' + (TECH_BY[c.tech] || {}).n : ''}${c.bait ? ' · ' + esc(c.bait) : ''}</div>
+       <div class="sm mut">${c.moon || ''}${c.wx ? ' · ' + esc(c.wx) : ''}</div>${c.note ? `<div class="sm">${esc(c.note)}</div>` : ''}
+       <div style="margin-top:6px"><button class="btn s d" data-cd="${c.id}">Elimina</button></div></div>`; }).join('') : '<div class="card sm">Nessuna cattura ancora. Registrarle ti aiuta a capire quali condizioni funzionano nei tuoi spot.</div>';
+  } else {
+    const C = S.catches;
+    if (!C.length) h += '<div class="card sm">Registra qualche cattura per vedere quali ore, lune e tecniche funzionano meglio per te.</div>';
+    else {
+      const cnt = (fn) => { const o = {}; C.forEach(c => { const k = fn(c); if (k != null && k !== '') o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+      const barList = (arr, lab) => arr.slice(0, 6).map(([k, v]) => `<div class="sm" style="margin:6px 0">${esc(lab(k))} <span class="mut">· ${v}</span><div class="bar"><i style="width:${v / arr[0][1] * 100}%;background:var(--acc)"></i></div></div>`).join('');
+      const hrs = new Array(24).fill(0); C.forEach(c => hrs[new Date(c.at).getHours()]++); const hm = Math.max(...hrs);
+      h += `<div class="card"><h3>Specie</h3>${barList(cnt(c => c.fish), k => (FISH_BY[k] || { n: k }).n)}</div>
+       <div class="card"><h3>Ore migliori</h3><div class="hours">${hrs.map(v => `<i style="height:${v ? Math.max(6, v / hm * 100) : 2}%;background:${v ? 'var(--acc)' : '#1c3a4e'}"></i>`).join('')}</div><div class="hlab"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></div>
+       <div class="card"><h3>Fase lunare</h3>${barList(cnt(c => c.moon), k => k)}</div>
+       <div class="card"><h3>Tecniche</h3>${barList(cnt(c => c.tech), k => (TECH_BY[k] || { n: k }).n)}</div>
+       <div class="card"><h3>Spot</h3>${barList(cnt(c => c.spot), k => (S.spots.find(s => s.id === k) || { name: 'Senza spot' }).name)}</div>`;
+    }
+  }
+  v.innerHTML = h;
+  v.onclick = e => {
+    const t = e.target.closest('[data-st],[data-so],[data-sm],[data-ss],[data-sd],[data-cd],#addCatch,#bExp'); if (!t) return;
+    if (t.dataset.st) { spotTab = t.dataset.st; renderSpots(); }
+    if (t.dataset.so) openSpot(t.dataset.so);
+    if (t.dataset.sm) { const s = S.spots.find(x => x.id === t.dataset.sm); meteoPlace = { id: s.id, lat: s.lat, lng: s.lng, name: s.name }; go('meteo'); }
+    if (t.dataset.ss) { const s = S.spots.find(x => x.id === t.dataset.ss); go('map'); findSimilar(s); }
+    if (t.dataset.sd && confirm('Eliminare questo spot?')) { S.spots = S.spots.filter(x => x.id !== t.dataset.sd); save(); drawSpots(); renderSpots(); }
+    if (t.dataset.cd && confirm('Eliminare questa cattura?')) { S.catches = S.catches.filter(x => x.id !== t.dataset.cd); save(); renderSpots(); }
+    if (t.id === 'addCatch') catchForm();
+    if (t.id === 'bExp') { const b = new Blob([JSON.stringify({ spots: S.spots, catches: S.catches }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pescaspot-backup.json'; a.click(); }
+  };
+  const imp = $('#bImp'); if (imp) imp.onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); const ids = new Set(S.spots.map(s => s.id)); (j.spots || []).forEach(s => ids.has(s.id) || S.spots.push(s)); const cids = new Set(S.catches.map(c => c.id)); (j.catches || []).forEach(c => cids.has(c.id) || S.catches.push(c)); save(); drawSpots(); renderSpots(); toast('Backup importato'); } catch (er) { toast('File non valido'); } };
+}
+function catchForm() {
+  const now = new Date(); const loc = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  modal(`<h1>🐟 Nuova cattura</h1>
+   <label class="f">Specie</label><select id="cF">${FISH.slice().sort((a, b) => a.n.localeCompare(b.n)).map(f => `<option value="${f.id}">${f.n}</option>`).join('')}</select>
+   <div id="cMin" class="sm"></div>
+   <div class="two"><div><label class="f">Lunghezza (cm)</label><input id="cCm" type="number" inputmode="decimal"></div><div><label class="f">Peso (kg)</label><input id="cKg" type="number" inputmode="decimal" step="0.01"></div></div>
+   <label class="f">Spot</label><select id="cS"><option value="">— nessuno —</option>${S.spots.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+   <div class="two"><div><label class="f">Tecnica</label><select id="cT"><option value="">—</option>${TECH.map(t => `<option value="${t.id}">${t.n}</option>`).join('')}</select></div><div><label class="f">Esca</label><input id="cB" placeholder="Es. minnow 12 cm"></div></div>
+   <label class="f">Data e ora</label><input id="cAt" type="datetime-local" value="${loc}">
+   <label class="f">Note</label><textarea id="cN"></textarea>
+   <label class="row sm" style="margin:10px 0"><input type="checkbox" id="cR" style="width:auto"> Rilasciato</label>
+   <button class="btn p" id="cOk">Salva cattura</button>`);
+  const chk = () => { const f = FISH_BY[$('#cF').value], cm = +$('#cCm').value; $('#cMin').innerHTML = f.min ? (cm && cm < f.min ? `<div class="warn">Sotto la taglia minima (${f.min} cm): va rilasciato.</div>` : `<span class="mut">Taglia minima ${f.min} cm</span>`) : ''; };
+  $('#cF').onchange = chk; $('#cCm').oninput = chk; chk();
+  $('#cOk').onclick = async () => {
+    const at = new Date($('#cAt').value || Date.now()).getTime(), spot = $('#cS').value;
+    const c = { id: uid(), fish: $('#cF').value, cm: +$('#cCm').value || null, kg: +$('#cKg').value || null, spot, tech: $('#cT').value, bait: $('#cB').value.trim(), at, note: $('#cN').value.trim(), rel: $('#cR').checked, moon: moonPhaseName(SunCalc.getMoonIllumination(new Date(at)).phase) };
+    S.catches.unshift(c); save(); closeModal(); spotTab = 'catch'; renderSpots(); toast('Cattura salvata');
+    // condizioni del momento (se recente e con uno spot)
+    const sp = S.spots.find(s => s.id === spot) || { lat: map.getCenter().lat, lng: map.getCenter().lng };
+    if (Date.now() - at < 5 * 864e5) try {
+      const r = await fetchT(`https://api.open-meteo.com/v1/forecast?latitude=${sp.lat.toFixed(3)}&longitude=${sp.lng.toFixed(3)}&hourly=wind_speed_10m,wind_direction_10m,pressure_msl&wind_speed_unit=kn&timezone=auto&past_days=5&forecast_days=1`).then(r => r.json());
+      const i = r.hourly.time.findIndex(t => Math.abs(new Date(t) - at) < 1800001);
+      if (i >= 0) { c.wx = `vento ${fmt(r.hourly.wind_speed_10m[i])} kn ${dirTxt(r.hourly.wind_direction_10m[i])}, ${fmt(r.hourly.pressure_msl[i])} hPa`; save(); if ($('#v-spot').classList.contains('on')) renderSpots(); }
+    } catch (e) { }
+  };
+}
+
+// primo avvio
+if (!S.view) setTimeout(() => toast('Cerca la tua zona di pesca o tocca 📍'), 800);
+
+</script>
+</body>
+</html>
