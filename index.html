@@ -58,7 +58,7 @@ img.px{image-rendering:pixelated}
 .tb.on{background:var(--acc);color:#04201d;border-color:var(--acc)}
 .tb.go{background:var(--acc2);color:#2a1600;border-color:var(--acc2)}
 /* sheet */
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:1100;max-height:62%;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:16px 14px 20px;box-shadow:0 -8px 30px rgba(0,0,0,.55);-webkit-overflow-scrolling:touch}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:1100;max-height:62%;animation:up .22s ease-out;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:16px 14px 20px;box-shadow:0 -8px 30px rgba(0,0,0,.55);-webkit-overflow-scrolling:touch}
 .sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#2f566e;margin:-8px auto 10px}
 .x{position:absolute;right:10px;top:10px;border:0;background:var(--card2);width:32px;height:32px;border-radius:50%;font-size:14px;z-index:2}
 /* nav */
@@ -129,6 +129,43 @@ label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 svg text{font-family:inherit}
 
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet.small{max-height:46%}
+.pill{border:1px solid #2a5068;background:rgba(7,20,30,.92);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:600;color:var(--tx);box-shadow:0 3px 14px rgba(0,0,0,.35);white-space:nowrap}
+.seg button{padding:7px 10px;white-space:nowrap}
+.tools{bottom:12px}
+.tb.go{padding:12px 18px;font-size:15px;border-radius:24px}
+.tb.ic{width:46px;height:46px;padding:0;border-radius:50%;font-size:19px}
+.toolrow{align-items:center}
+.modebar{display:flex;align-items:center;gap:6px;background:rgba(7,20,30,.95);border:1px solid #2a5068;border-radius:24px;padding:6px 6px 6px 14px;box-shadow:0 3px 14px rgba(0,0,0,.45);font-size:14px;font-weight:600;max-width:94vw}
+.modebar span{flex:1}
+.modebar button{border:0;background:var(--card2);border-radius:18px;padding:7px 12px;font-weight:700}
+.modebar button.ok{background:var(--acc2);color:#2a1600}
+.menu{position:absolute;right:12px;bottom:70px;z-index:1150;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;width:min(300px,90vw);box-shadow:0 10px 30px rgba(0,0,0,.55);animation:up .18s ease-out}
+.menu button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:10px;border-radius:12px}
+.menu button:active{background:var(--card2)}
+.menu b{font-size:22px;font-weight:400}
+.menu span{font-weight:600;font-size:14.5px}
+.menu small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.dlabel{transform:translate(-50%,-50%);display:inline-block;white-space:nowrap;background:#ffd23f;color:#2a1600;font-weight:800;font-size:12.5px;padding:3px 8px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pi{display:flex;gap:22px;align-items:flex-end}
+.big2{font-size:22px;font-weight:700;line-height:1.1}
+.res[data-tech]{cursor:pointer;align-items:center}
+.trow{display:flex;gap:10px;align-items:center;cursor:pointer}
+.seg2{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:8px 0;overflow-x:auto}
+.seg2 button{flex:1;border:0;background:none;padding:8px 10px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--mut);white-space:nowrap}
+.seg2 button.on{background:var(--acc);color:#04201d}
+.rig3d{background:radial-gradient(ellipse at 50% 35%,#173c55,#081622 75%);border-radius:14px;overflow:hidden;min-height:200px;touch-action:none}
+.rig3d canvas{display:block;width:100%!important;height:auto!important}
+.parts{display:flex;flex-direction:column;gap:4px}
+.parts button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.parts button b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--acc2);color:#2a1600;font-size:12px;display:flex;align-items:center;justify-content:center}
+.parts button.on{border-color:var(--acc2)}
+ol.how{padding-left:20px;margin:6px 0}ol.how li{margin:6px 0;font-size:14px}
+.nodo{margin-top:8px;line-height:1.6}
+.fimg.ph{background-size:cover}
+.fimg,.hero{transition:background-image .2s}
+
 </style>
 </head>
 <body>
@@ -141,7 +178,7 @@ svg text{font-family:inherit}
         <input id="q" type="search" placeholder="Cerca località o incolla coordinate" autocomplete="off">
         <div id="qres"></div>
       </div>
-      <div class="seg" id="mezzoSeg"></div>
+      <div class="row" style="gap:6px"><div class="seg" id="mezzoSeg"></div><button class="pill" id="livBtn"></button></div>
     </div>
     <div class="fabs">
       <button class="fab" id="bLayers" title="Livelli">🗺️</button>
@@ -150,8 +187,10 @@ svg text{font-family:inherit}
     <div id="layerBox" class="layerbox hidden"></div>
     <div class="tools">
       <div id="legend" class="legend hidden"></div>
-      <div id="hint" class="hint">Tocca il mare per vedere profondità e cosa pescare</div>
       <div class="toolrow" id="toolRow"></div>
+    </div>
+    <div id="toolMenu" class="menu hidden"></div>
+    <div style="display:none">
     </div>
     <div id="sheet" class="sheet hidden"><button class="x" id="sheetX">✕</button><div id="sheetBody"></div></div>
   </section>
@@ -458,6 +497,228 @@ const FISH = [
 
 const MONTHS = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 
+// ===== Livello (1 = semplice, 2 = esperto) e istruzioni di montaggio =====
+const LIVELLO = { surfcasting:1, ledgering:1, spinning:1, bolognese:1, lrf:1, eging:1, traina_sup:1, bolentino:1, sabiki:1, traina_costiera:1,
+  inchiku:2, traina_vivo:2, vertical_jigging:2, slow_jigging:2, totanara:2 };
+const MONT_LIV = { 'traina_sup:1':2 }; // montature avanzate dentro tecniche semplici
+const HOW = {
+ surfcasting: [
+  ['Lega lo shock leader al filo madre con un nodo di giunzione (Albright) e avvolgi qualche spira in bobina.','Chiudi la girella con moschettone in fondo allo shock leader con un nodo Palomar.','Prepara la trave: 60 cm di nylon 0,40 con una girella in alto e un moschettone in basso per il piombo.','Lega il bracciolo in fluoro (1,5–2 m) alla girellina della trave con un Palomar.','Lega l\'amo al bracciolo con il nodo da amo a paletta.','Innesca e avvolgi l\'esca con il filo elastico, così regge il lancio.'],
+  ['Taglia 1 m di nylon 0,40 per la trave.','Infila perlina, girellina a tre vie e perlina; bloccale con due nodi stopper.','Ripeti 40 cm più in basso per il secondo bracciolo.','Lega in fondo un moschettone per il piombo.','Lega i braccioli in fluoro 0,20 da 50 cm, già con l\'amo, alle girelline.','Aggancia la trave allo shock leader con la girella in alto.']],
+ ledgering: [['Lega una girella al nylon con un Palomar.','Dalla girella fai partire un bracciolo in fluoro di 60 cm con l\'amo.','Dall\'altro occhio della girella lega 20 cm di filo con il piombo.','Innesca piccoli pezzi di verme che coprano tutto l\'amo.']],
+ spinning: [['Unisci trecciato e leader con un nodo FG (o Albright se sei alle prime armi).','Lega un moschettone senza girella al leader con un Palomar.','Aggancia l\'artificiale: con il moschettone lo cambi al volo senza rifare nodi.','Bagna sempre i nodi prima di stringerli e taglia i capi a 2 mm.']],
+ bolognese: [['Infila il galleggiante sul filo madre e bloccalo con due stopper in gomma.','Metti la torpilla 50 cm sotto e i pallini a scendere, sempre più piccoli.','Lega in fondo una girellina con un Palomar.','Lega il finale in fluoro all\'altro occhio della girellina, con l\'amo già legato.','Regola la profondità spostando gli stopper: l\'esca deve lavorare appena sopra il fondo.']],
+ lrf: [['Unisci trecciato e leader con un nodo FG o un doppio Uni.','Lega la jig head al leader con un clinch migliorato.','Infila la gomma perfettamente dritta sull\'amo, altrimenti gira su sé stessa.']],
+ eging: [['Unisci trecciato e leader di 2–3 m con un nodo FG.','Lega al leader un moschettone piccolo senza girella.','Aggancia l\'egi, lascialo affondare contando i secondi, poi 2–3 strappi secchi e pause lunghe.']],
+ traina_sup: [
+  ['Unisci trecciato e leader di 3 m con un nodo FG.','Lega un moschettone robusto con un Palomar e aggancia il minnow.','Prima di partire controlla in acqua che il minnow nuoti dritto.','Fissa la canna al portacanne del SUP e legala con una sagola di sicurezza.','Pagaia lenta e regolare: la punta deve vibrare con il nuoto dell\'artificiale.'],
+  ['Lega al trecciato una girella a tre vie.','Sulla via laterale lega 30 cm di filo sottile con il piombo guardiano: se si incaglia si rompe solo quello.','Sulla terza via lega il finale in fluoro di 3 m.','Lega l\'amo e, a 6 cm, l\'ancoretta di guardia.','Innesca il calamaro: amo sulla punta del mantello, ancoretta tra i tentacoli.']],
+ bolentino: [['Prepara la trave: 1,5 m di nylon 0,40 con una girella in alto e un moschettone in fondo.','Ogni 40–50 cm fai un nodo a otto ad asola da cui far partire i braccioli.','Lega braccioli da 40 cm già con l\'amo: più corti della distanza tra loro, così non si attorcigliano.','Aggancia il piombo e innesca esche diverse per capire cosa mangiano.']],
+ inchiku: [['Unisci trecciato e leader con un nodo FG.','Lega l\'inchiku al leader con un Palomar.','Controlla che gli ami siano affilati e il gonnellino libero di muoversi.']],
+ traina_costiera: [['Lega il nylon a una girella robusta con un Palomar.','Prepara 5 m di finale in fluoro chiuso con un moschettone senza girella.','Cala l\'artificiale a 40–60 m da poppa, una canna più vicina e una più lontana.','Velocità: 4–5 nodi per i minnow, 6–7 per le piumette.']],
+ traina_vivo: [['Lega il nylon a una girella a tre vie.','Sulla via laterale lega uno spezzone 0,30 con il piombo guardiano.','Sulla terza via lega il finale in fluoro di 6–10 m.','Lega l\'amo e l\'ancoretta di guardia a 8–10 cm.','Innesca il calamaro vivo senza ferirlo: amo nel mantello, ancoretta tra i tentacoli.','Traina a 1–2 nodi con il piombo a 2–3 m dal fondo, alzandolo quando il fondale risale.']],
+ vertical_jigging: [['Unisci trecciato e leader con un nodo PR o FG, il più resistente possibile.','Lega una girella a sfere al leader con un Palomar.','Collega alla girella lo split ring con l\'assist doppio.','Aggancia il jig allo split ring con gli assist dalla parte della testa.']],
+ slow_jigging: [['Unisci trecciato e leader con un nodo FG.','Lega lo split ring con girella al leader.','Monta un assist corto in testa e uno in coda al jig.','Porta il jig sul fondo e animalo con mezzi giri di manovella e colpi di canna morbidi.']],
+ totanara: [['Taglia 3–4 m di nylon 0,45 con una girella in alto.','Ogni 50–60 cm inserisci una totanara con girelline in linea.','Metti la luce chimica sopra l\'ultima totanara e il piombo in fondo.','Cala piano e recupera lentamente.']],
+ sabiki: [['Il sabiki è già pronto: aggancialo alla girella del filo madre.','Metti un piombo da 20–60 g al moschettone in fondo.','Cala e fai su e giù piano: alla prima tocca aspetta, spesso se ne attaccano altri.']],
+};
+const NODI = [
+ { n:'Palomar', u:'Legare girelle, moschettoni e ami. Facile e molto resistente.', s:['Fai un\'ansa di 15 cm e passala nell\'occhiello.','Fai un nodo semplice con l\'ansa, senza stringere.','Passa l\'ansa attorno alla girella (o all\'amo).','Bagna e tira i due capi insieme, poi taglia.'] },
+ { n:'Clinch migliorato', u:'Ami e artificiali con nylon o fluoro sottili.', s:['Passa il filo nell\'occhiello.','Avvolgi il capo attorno al filo per 5–6 giri.','Ripassa il capo nel primo giro vicino all\'occhiello e poi nell\'ansa che si è formata.','Bagna e stringi.'] },
+ { n:'Nodo da amo a paletta', u:'Ami senza occhiello, tipici del surfcasting e della bolognese.', s:['Appoggia il filo lungo il gambo con un\'ansa verso la curva.','Avvolgi il capo 7–8 giri attorno a gambo e filo, salendo verso la paletta.','Infila il capo nell\'ansa.','Bagna e tira il filo madre finché le spire si serrano sotto la paletta.'] },
+ { n:'FG', u:'Unire trecciato e leader: sottile, passa negli anelli.', s:['Tieni il trecciato in tensione (per esempio tra i denti e la canna).','Intreccia il leader attorno al trecciato alternando sopra e sotto per 20 passaggi.','Blocca con 2–3 mezzi nodi del trecciato attorno al leader.','Bagna, stringi forte, taglia il leader e chiudi con qualche mezzo nodo.'] },
+ { n:'Albright', u:'Unire trecciato e leader se sei alle prime armi.', s:['Piega il leader ad ansa.','Infila il trecciato nell\'ansa e avvolgilo 10 giri attorno ai due rami del leader.','Ripassa il trecciato nell\'ansa da dove è entrato.','Bagna e tira tutti e quattro i capi.'] },
+ { n:'Nodo a otto ad asola', u:'Creare un\'asola sulla trave per i braccioli.', s:['Piega il filo per formare un\'ansa.','Fai un giro con l\'ansa attorno al filo doppio.','Passa l\'ansa nell\'occhio formato, così disegna un 8.','Bagna e stringi.'] },
+];
+TECH.forEach(t => { t.lvl = LIVELLO[t.id] || 1; t.mont.forEach((m, i) => { m.how = (HOW[t.id] || [])[i] || []; m.lvl = MONT_LIV[t.id + ':' + i] || 1; }); });
+
+// ===== Montature in 3D (three.js caricato solo quando serve) =====
+let THREE_P = null;
+function loadThree() {
+  if (window.THREE) return Promise.resolve();
+  if (!THREE_P) THREE_P = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://unpkg.com/three@0.149.0/build/three.min.js'; s.onload = ok; s.onerror = () => { THREE_P = null; ko(new Error('3D non disponibile')); }; document.head.appendChild(s); });
+  return THREE_P;
+}
+function partKind(p) {
+  const l = p.toLowerCase();
+  if (/^bracciolo/.test(l)) return 'branch';
+  if (/piombo/.test(l)) return 'lead';
+  if (/ancoretta/.test(l) && !/amo/.test(l)) return 'treble';
+  if (/^amo|assist/.test(l)) return 'hook';
+  if (/girella a tre vie|girellina a tre vie/.test(l)) return 'swivel3';
+  if (/girell|split/.test(l)) return 'swivel';
+  if (/moschett/.test(l)) return 'snap';
+  if (/perlin/.test(l)) return 'bead';
+  if (/galleggiante/.test(l)) return 'float';
+  if (/torpilla|pallini/.test(l)) return 'shot';
+  if (/egi|totanar/.test(l)) return 'egi';
+  if (/inchiku/.test(l)) return 'inchiku';
+  if (/jig/.test(l) && !/head/.test(l)) return 'jig';
+  if (/jig head|gomma/.test(l)) return 'jighead';
+  if (/minnow|wtd|popper/.test(l)) return 'minnow';
+  if (/sabiki/.test(l)) return 'sabiki';
+  if (/luce/.test(l)) return 'light';
+  if (/calamaro|cefalo/.test(l)) return 'squid';
+  if (/^nodo/.test(l)) return 'knot';
+  if (/trecciato/.test(l)) return 'braid';
+  if (/fluoro|leader|finale/.test(l)) return 'fluoro';
+  return 'line';
+}
+const BAIT = /bibi|arenicola|americano|cannolicchio|gamberett|calamaro|pane|verme/i;
+async function rig3D(el, parts, onPick) {
+  await loadThree();
+  const T = THREE, W = el.clientWidth || 340, H = Math.round(W * 1.05);
+  const R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setSize(W, H);
+  el.innerHTML = ''; el.appendChild(R.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, W / H, .1, 100);
+  scene.add(new T.HemisphereLight(0xcfe8ff, 0x0b2130, .9));
+  const sun = new T.DirectionalLight(0xffffff, 1.1); sun.position.set(3, 4, 5); scene.add(sun);
+  const back = new T.DirectionalLight(0x2ec4b6, .5); back.position.set(-4, -2, -3); scene.add(back);
+  const G = new T.Group(); scene.add(G);
+  const M = {
+    line: new T.MeshStandardMaterial({ color: 0xe8eef2, roughness: .4, transparent: true, opacity: .9 }),
+    braid: new T.MeshStandardMaterial({ color: 0x5fd36b, roughness: .8 }),
+    fluoro: new T.MeshStandardMaterial({ color: 0x9fd8ff, roughness: .1, transparent: true, opacity: .6 }),
+    steel: new T.MeshStandardMaterial({ color: 0xcfd6da, metalness: .95, roughness: .25 }),
+    brass: new T.MeshStandardMaterial({ color: 0xb99a5a, metalness: .9, roughness: .3 }),
+    lead: new T.MeshStandardMaterial({ color: 0x5c656b, metalness: .5, roughness: .55 }),
+    red: new T.MeshStandardMaterial({ color: 0xe5483b, roughness: .4 }),
+    yellow: new T.MeshStandardMaterial({ color: 0xffd23f, roughness: .4, emissive: 0x332200 }),
+    orange: new T.MeshStandardMaterial({ color: 0xff8c2a, roughness: .5 }),
+    green: new T.MeshStandardMaterial({ color: 0x7bff9a, emissive: 0x3cff6a, emissiveIntensity: .8 }),
+    worm: new T.MeshStandardMaterial({ color: 0xd98b7b, roughness: .7 }),
+    squid: new T.MeshStandardMaterial({ color: 0xf2e1d3, roughness: .6, transparent: true, opacity: .95 }),
+    lure: new T.MeshStandardMaterial({ color: 0xbfd3dc, metalness: .6, roughness: .25 }),
+    lureBack: new T.MeshStandardMaterial({ color: 0x1d5f8a, metalness: .4, roughness: .3 }),
+    eye: new T.MeshStandardMaterial({ color: 0x111111 }),
+  };
+  const lineMat = k => k === 'braid' ? M.braid : k === 'fluoro' ? M.fluoro : M.line;
+  function seg(a, b, mat, r = .012) {
+    const d = new T.Vector3().subVectors(b, a), L = d.length(); if (L < 1e-3) return;
+    const m = new T.Mesh(new T.CylinderGeometry(r, r, L, 8), mat);
+    m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); G.add(m);
+  }
+  const lathe = (pts, mat, seg = 24) => new T.Mesh(new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)), seg), mat);
+  function hook(size = 1, bait) {
+    const g = new T.Group(), s = .9 * size;
+    const c = new T.CurvePath();
+    c.add(new T.LineCurve3(new T.Vector3(0, 0, 0), new T.Vector3(0, -.28 * s, 0)));
+    c.add(new T.QuadraticBezierCurve3(new T.Vector3(0, -.28 * s, 0), new T.Vector3(0, -.42 * s, 0), new T.Vector3(-.1 * s, -.4 * s, 0)));
+    c.add(new T.QuadraticBezierCurve3(new T.Vector3(-.1 * s, -.4 * s, 0), new T.Vector3(-.16 * s, -.37 * s, 0), new T.Vector3(-.15 * s, -.22 * s, 0)));
+    g.add(new T.Mesh(new T.TubeGeometry(c, 40, .011 * s, 8), M.steel));
+    const barb = new T.Mesh(new T.ConeGeometry(.018 * s, .06 * s, 8), M.steel); barb.position.set(-.15 * s, -.2 * s, 0); g.add(barb);
+    const eye = new T.Mesh(new T.TorusGeometry(.025 * s, .008 * s, 8, 16), M.steel); eye.position.y = .02; g.add(eye);
+    if (bait) { const w = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0, .02], [.03, -.1], [-.02, -.2], [.02, -.3], [-.08, -.38], [-.14, -.3], [-.12, -.42]].map(([x, y]) => new T.Vector3(x * s, y * s, .01))), 40, .03 * s, 10), M.worm); g.add(w); }
+    return { o: g, h: .42 * s };
+  }
+  function make(kind, p) {
+    const g = new T.Group(); let h = .1;
+    switch (kind) {
+      case 'swivel': case 'swivel3': {
+        const r1 = new T.Mesh(new T.TorusGeometry(.035, .009, 8, 20), M.brass); r1.position.y = -.035; g.add(r1);
+        const b = lathe([[0, -.07], [.03, -.08], [.035, -.13], [.03, -.18], [0, -.19]], M.brass); g.add(b);
+        const r2 = r1.clone(); r2.position.y = -.225; g.add(r2); h = .26;
+        if (kind === 'swivel3') { const r3 = r1.clone(); r3.rotation.y = Math.PI / 2; r3.position.set(.07, -.13, 0); r3.rotation.z = Math.PI / 2; g.add(r3); }
+        break; }
+      case 'snap': { const s = new T.Mesh(new T.TorusGeometry(.04, .008, 8, 24), M.steel); s.scale.set(1, 1.9, 1); s.position.y = -.08; g.add(s); h = .16; break; }
+      case 'bead': { const s = new T.Mesh(new T.SphereGeometry(.035, 16, 12), M.red); s.position.y = -.035; g.add(s); h = .07; break; }
+      case 'knot': { const s = new T.Mesh(new T.SphereGeometry(.03, 12, 10), M.orange); s.position.y = -.03; g.add(s); h = .06; break; }
+      case 'lead': { const m = lathe([[0, 0], [.03, -.03], [.08, -.18], [.1, -.27], [.08, -.33], [0, -.35]], M.lead); g.add(m); h = .36; break; }
+      case 'shot': { const m = new T.Mesh(new T.CylinderGeometry(.03, .03, .16, 12), M.lead); m.position.y = -.08; g.add(m); [-.24, -.32, -.38].forEach((y, i) => { const b = new T.Mesh(new T.SphereGeometry(.028 - i * .006, 10, 8), M.lead); b.position.y = y; g.add(b); }); h = .42; break; }
+      case 'float': { const m = lathe([[0, .1], [.02, .08], [.07, -.05], [.06, -.18], [.02, -.26], [0, -.28]], M.red); g.add(m); const a = new T.Mesh(new T.CylinderGeometry(.01, .01, .22, 8), M.yellow); a.position.y = .2; g.add(a); h = .3; break; }
+      case 'hook': { const k = hook(1, BAIT.test(p)); g.add(k.o); h = k.h; if (/ancoretta/i.test(p)) { const t = hook(.6); t.o.position.set(.12, -.1, 0); g.add(t.o); } break; }
+      case 'treble': for (let i = 0; i < 3; i++) { const k = hook(.6); k.o.rotation.y = i * 2.09; g.add(k.o); h = k.h; } break;
+      case 'minnow': case 'jighead': {
+        const big = kind === 'minnow';
+        const b = new T.Mesh(new T.SphereGeometry(.1, 24, 16), M.lure); b.scale.set(1, big ? 3.2 : 1.6, .75); b.position.y = big ? -.36 : -.18; g.add(b);
+        const t = new T.Mesh(new T.SphereGeometry(.1, 24, 16, 0, Math.PI), M.lureBack); t.scale.set(1.02, big ? 3.2 : 1.6, .77); t.rotation.y = -Math.PI / 2; t.position.y = b.position.y; g.add(t);
+        if (big) { const lip = new T.Mesh(new T.BoxGeometry(.08, .12, .01), M.fluoro); lip.position.set(0, -.02, .06); lip.rotation.x = .6; g.add(lip); }
+        [-1, 1].forEach(sx => { const e = new T.Mesh(new T.SphereGeometry(.018, 8, 8), M.eye); e.position.set(sx * .075, big ? -.12 : -.08, .02); g.add(e); });
+        if (big) { const h1 = hook(.5); h1.o.position.set(0, -.4, -.07); g.add(h1.o); const h2 = hook(.5); h2.o.position.set(0, -.68, 0); g.add(h2.o); h = .9; }
+        else { const tail = new T.Mesh(new T.ConeGeometry(.06, .2, 12), M.orange); tail.position.y = -.42; tail.rotation.x = Math.PI; g.add(tail); h = .55; }
+        break; }
+      case 'egi': {
+        const glow = /lumin|totanar/i.test(p);
+        const b = new T.Mesh(new T.SphereGeometry(.08, 20, 14), glow ? M.green : M.orange); b.scale.set(1, 3, .9); b.position.y = -.28; g.add(b);
+        const fin = new T.Mesh(new T.ConeGeometry(.12, .12, 3), M.yellow); fin.position.y = -.15; fin.scale.z = .2; g.add(fin);
+        for (let i = 0; i < 12; i++) { const s = new T.Mesh(new T.ConeGeometry(.006, .09, 4), M.steel); const a = i / 12 * 6.28; s.position.set(Math.cos(a) * .05, -.55, Math.sin(a) * .05); s.rotation.set(Math.sin(a) * .9, 0, -Math.cos(a) * .9 + Math.PI); g.add(s); }
+        h = .6; break; }
+      case 'jig': { const b = new T.Mesh(new T.CylinderGeometry(.05, .03, .55, 6), M.lure); b.scale.z = .5; b.position.y = -.33; g.add(b); const k = hook(.55); k.o.position.set(.05, -.02, .03); g.add(k.o); h = .62; break; }
+      case 'inchiku': {
+        const m = lathe([[0, 0], [.05, -.05], [.09, -.2], [.06, -.32], [0, -.34]], M.lead); g.add(m);
+        for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, s = new T.Mesh(new T.CylinderGeometry(.006, .004, .3, 4), i % 2 ? M.red : M.orange); s.position.set(Math.cos(a) * .03, -.48, Math.sin(a) * .03); s.rotation.set(Math.sin(a) * .25, 0, -Math.cos(a) * .25); g.add(s); }
+        const k = hook(.6); k.o.position.set(.04, -.32, 0); g.add(k.o); h = .66; break; }
+      case 'squid': {
+        const b = lathe([[0, .1], [.05, .02], [.08, -.15], [.07, -.3], [0, -.36]], M.squid); b.rotation.x = Math.PI; b.position.y = -.38; g.add(b);
+        for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, t = new T.Mesh(new T.CylinderGeometry(.008, .004, .22, 5), M.squid); t.position.set(Math.cos(a) * .03, -.85, Math.sin(a) * .03); t.rotation.set(Math.sin(a) * .2, 0, Math.cos(a) * .2); g.add(t); }
+        const k = hook(.6); k.o.position.set(0, -.02, .05); g.add(k.o); h = .95; break; }
+      case 'light': { const m = new T.Mesh(new T.CylinderGeometry(.025, .025, .25, 12), M.green); m.position.y = -.13; g.add(m); h = .27; break; }
+      case 'sabiki': for (let i = 0; i < 6; i++) { const y = -.1 - i * .2; const side = i % 2 ? -1 : 1; seg(new T.Vector3(0, y, 0), new T.Vector3(.18 * side, y - .06, 0), M.line, .006); const k = hook(.4); k.o.position.set(.18 * side, y - .06, 0); g.add(k.o); const f = new T.Mesh(new T.ConeGeometry(.02, .08, 6), [M.yellow, M.red, M.green][i % 3]); f.position.set(.18 * side, y - .09, 0); g.add(f); h = 1.25; } break;
+      default: { const s = new T.Mesh(new T.SphereGeometry(.02, 8, 8), M.line); g.add(s); h = .04; }
+    }
+    return { o: g, h };
+  }
+  // disposizione: linea madre verticale, braccioli di lato
+  const marks = [];
+  let y = 0, side = 1, prevLineKind = 'line', mainTop = new T.Vector3(0, .18, 0), last = mainTop.clone();
+  const LINE_LEN = { line: .5, braid: .5, fluoro: .6 };
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i], k = partKind(p);
+    if (['line', 'braid', 'fluoro'].includes(k)) {
+      const L = /finale|leader|shock/i.test(p) ? .36 : .24;
+      const a = new T.Vector3(0, y, 0), b = new T.Vector3(0, y - L, 0);
+      seg(last, a, lineMat(prevLineKind)); seg(a, b, lineMat(k), k === 'braid' ? .014 : .012);
+      marks.push({ i, pos: new T.Vector3(0, y - L / 2, 0) }); last = b; y -= L; prevLineKind = k; continue;
+    }
+    if (k === 'branch') {
+      const a = new T.Vector3(0, y - .04, 0), b = new T.Vector3(.55 * side, y - .45, .1 * side);
+      seg(last, a, lineMat(prevLineKind)); seg(a, b, M.fluoro, .01); marks.push({ i, pos: a.clone().lerp(b, .5) });
+      const nk = parts[i + 1] ? partKind(parts[i + 1]) : null;
+      if (nk === 'hook' || nk === 'treble') { const o = make(nk, parts[i + 1]); o.o.position.copy(b); o.o.rotation.y = side > 0 ? 0 : Math.PI; G.add(o.o); marks.push({ i: i + 1, pos: b.clone().add(new T.Vector3(0, -.2, 0)), obj: o.o }); i++; }
+      last = a; y -= .12; side = -side; continue;
+    }
+    const o = make(k, p); const top = new T.Vector3(0, y, 0);
+    seg(last, top, lineMat(prevLineKind));
+    o.o.position.copy(top); G.add(o.o); marks.push({ i, pos: top.clone().add(new T.Vector3(0, -o.h / 2, 0)), obj: o.o });
+    y -= o.h; last = new T.Vector3(0, y, 0);
+  }
+  seg(mainTop, new T.Vector3(0, 0, 0), lineMat('line'));
+  // etichette numerate
+  function label(n) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = '#ffb347'; x.beginPath(); x.arc(32, 32, 28, 0, 7); x.fill(); x.fillStyle = '#2a1600'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 32, 34);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); s.scale.set(.13, .13, 1); return s;
+  }
+  marks.forEach(m => { const s = label(m.i + 1); s.position.copy(m.pos).add(new T.Vector3(-.24, 0, .05)); G.add(s); });
+  // inquadratura
+  const box = new T.Box3().setFromObject(G), c = box.getCenter(new T.Vector3()), sz = box.getSize(new T.Vector3());
+  G.position.sub(c); const dist = Math.max(sz.y, sz.x * 1.3) / (2 * Math.tan(16 * Math.PI / 180)) * 1.08;
+  cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0);
+  // interazione: trascina per ruotare, pizzica per zoom
+  let rotY = .35, rotX = .08, auto = true, drag = null, zoom = 1, pinch = null, alive = true;
+  const cv = R.domElement; cv.style.touchAction = 'none';
+  const pts = new Map();
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, e); auto = false; drag = { x: e.clientX, y: e.clientY, ry: rotY, rx: rotX }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (pinch) zoom = clamp(pinch.z * pinch.d / d, .45, 1.6); else pinch = { d, z: zoom }; return; }
+    if (drag) { rotY = drag.ry + (e.clientX - drag.x) / 90; rotX = clamp(drag.rx + (e.clientY - drag.y) / 160, -.9, .9); }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  let hi = null, hiT = 0;
+  function highlight(i) { const m = marks.find(x => x.i === i); hi = m && m.obj ? m.obj : null; hiT = performance.now(); auto = false; }
+  (function loop(t) {
+    if (!alive || !el.isConnected) { R.dispose(); return; }
+    if (auto) rotY += .006;
+    G.rotation.set(rotX, rotY, 0); cam.position.z = dist * zoom;
+    marks.forEach(m => m.obj && m.obj.scale.setScalar(1));
+    if (hi) { const k = (performance.now() - hiT) / 1000; if (k < 2.2) hi.scale.setScalar(1 + .35 * Math.abs(Math.sin(k * 4))); else hi = null; }
+    R.render(scene, cam); requestAnimationFrame(loop);
+  })();
+  return { highlight, stop() { alive = false; } };
+}
+
 </script>
 <script>
 'use strict';
@@ -476,14 +737,15 @@ const nowMonth = () => new Date().getMonth();
 const qual = s => s >= .8 ? '★★★ ottimo' : s >= .6 ? '★★ buono' : '★ discreto';
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hidden'), ms); }
 function modal(html) { $('#modalBody').innerHTML = html; $('#modal').classList.remove('hidden'); $('#modal .mbox').scrollTop = 0; }
-function closeModal() { $('#modal').classList.add('hidden'); }
+function closeModal() { $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
 $('#modalX').onclick = closeModal;
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 
 // ================= stato =================
 const KEY = 'pescaspot.v1';
-const S = Object.assign({ mezzo: 'riva', spots: [], catches: [], view: null, layers: { bathy: true, contours: false, seamark: false, heat: true }, img: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+const S = Object.assign({ mezzo: 'riva', liv: 'semplice', spots: [], catches: [], view: null, layers: { bathy: true, contours: false, seamark: false, heat: true }, img: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Memoria del telefono piena'); } }
+const techOK = (t, mezzo = S.mezzo) => t.mezzi.includes(mezzo) && (S.liv === 'esperto' || t.lvl === 1);
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 // ================= mappa =================
@@ -511,9 +773,12 @@ map.on('locationerror', () => toast('Posizione non disponibile: consenti la loca
 
 // mezzo
 function renderMezzo() {
-  $('#mezzoSeg').innerHTML = Object.entries(MEZZI).map(([k, v]) => `<button data-m="${k}" class="${S.mezzo === k ? 'on' : ''}">${k === 'riva' ? '🧍' : k === 'sup' ? '🏄' : '🚤'} ${v}</button>`).join('');
+  $('#mezzoSeg').innerHTML = Object.entries(MEZZI).map(([k, v]) => `<button data-m="${k}" class="${S.mezzo === k ? 'on' : ''}">${k === 'riva' ? '🧍 Riva' : k === 'sup' ? '🏄 SUP' : '🚤 Gommone'}</button>`).join('');
+  $('#livBtn').textContent = S.liv === 'esperto' ? '🎯 Esperto' : '🌱 Semplice';
 }
-$('#mezzoSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.mezzo = b.dataset.m; save(); renderMezzo(); toast('Suggerimenti per: ' + MEZZI[S.mezzo]); if (lastAnalysis) showAnalysis(lastAnalysis.reuse()); };
+$('#livBtn').onclick = () => { S.liv = S.liv === 'esperto' ? 'semplice' : 'esperto'; save(); renderMezzo(); toast(S.liv === 'esperto' ? 'Modalità esperto: tutte le tecniche e montature' : 'Modalità semplice: tecniche e montature facili'); if (lastAnalysis) showAnalysis(lastAnalysis); refreshView(); };
+function refreshView() { const v = document.querySelector('.view.on'); if (v && v.id !== 'v-map') go(v.id.slice(2)); }
+$('#mezzoSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.mezzo = b.dataset.m; save(); renderMezzo(); toast('Suggerimenti per: ' + MEZZI[S.mezzo]); if (lastAnalysis) showAnalysis(lastAnalysis); };
 renderMezzo();
 
 // ricerca
@@ -661,7 +926,7 @@ function structFit(f, t) {
   }
 }
 function scoreCell(f, t, mezzo) {
-  if (!t.mezzi.includes(mezzo) || t.noSpot) return 0;
+  if (!techOK(t, mezzo) || t.noSpot) return 0;
   const maxd = t.max[mezzo] ?? 1000;
   if (f.dist > maxd + 1 && !(mezzo === 'gommone' && f.dist === Infinity)) return 0;
   if (mezzo === 'riva') { if (!f.landAdj) return 0; if (t.shore && shoreType(f) !== t.shore) return 0; }
@@ -683,29 +948,55 @@ function whyText(f, t) {
 }
 
 // ================= strumenti sulla mappa =================
-let mode = 'point', zonePts = [], profPts = [], lastAnalysis = null;
-const MODES = { point: '📍 Profondità', zone: '⬚ Disegna zona', profile: '📈 Profilo', save: '⭐ Salva spot' };
+let mode = 'point', zonePts = [], profPts = [], measPts = [], lastAnalysis = null;
+const measLayer = L.layerGroup().addTo(map), shoreLayer = L.layerGroup().addTo(map);
+const TOOLS = [['measure', '📏', 'Misura una distanza', 'Tocca due o più punti: vedi i metri tra uno e l\'altro'], ['profile', '📈', 'Profilo del fondale', 'Come scende il fondo lungo una linea'], ['zone', '⬚', 'Disegna una zona', 'Trova i migliori spot dentro un perimetro'], ['save', '⭐', 'Salva un punto', 'Tocca il punto da salvare come spot']];
 function renderTools() {
-  let h = Object.entries(MODES).map(([k, v]) => `<button class="tb ${mode === k ? 'on' : ''}" data-mode="${k}">${v}</button>`).join('');
-  if (mode === 'point') h += `<button class="tb go" data-act="scan">🔎 Migliori spot nell'area visibile</button>`;
-  if (mode === 'zone') h = `<button class="tb" data-mode="point">✕ Esci</button><button class="tb" data-act="undo">↶ Punto</button>` + (zonePts.length >= 3 ? `<button class="tb go" data-act="zone">🔎 Analizza la zona</button>` : '');
-  if (mode === 'profile' || mode === 'save') h = `<button class="tb" data-mode="point">✕ Annulla</button>`;
-  $('#toolRow').innerHTML = h;
-  $('#hint').textContent = { point: 'Tocca il mare per profondità e cosa pescare', zone: zonePts.length < 3 ? 'Tocca la mappa per segnare gli angoli della zona (' + zonePts.length + ')' : 'Aggiungi altri angoli o tocca "Analizza la zona"', profile: profPts.length ? 'Ora tocca il punto di arrivo' : 'Tocca il punto di partenza (es. da riva verso il largo)', save: 'Tocca il punto da salvare come spot' }[mode];
+  const tr = $('#toolRow');
+  if (mode === 'point') { tr.innerHTML = `<button class="tb go" data-act="scan">🔎 Trova gli spot migliori qui</button><button class="tb ic" data-act="menu" aria-label="Strumenti">🛠️</button>`; return; }
+  const msg = {
+    zone: zonePts.length < 3 ? `Tocca gli angoli della zona (${zonePts.length})` : `${zonePts.length} angoli`,
+    profile: profPts.length ? 'Ora tocca il punto di arrivo' : 'Tocca il punto di partenza',
+    save: 'Tocca il punto da salvare',
+    measure: measPts.length < 2 ? (measPts.length ? 'Tocca il prossimo punto' : 'Tocca il primo punto (es. la riva)') : '📏 ' + fmtD(measTotal()) + ' · tocca per continuare',
+  }[mode];
+  let extra = '';
+  if (mode === 'zone' && zonePts.length) extra += `<button data-act="undo">↶</button>`;
+  if (mode === 'zone' && zonePts.length >= 3) extra += `<button class="ok" data-act="zone">Analizza</button>`;
+  if (mode === 'measure' && measPts.length) extra += `<button data-act="mundo">↶</button>`;
+  tr.innerHTML = `<div class="modebar"><span>${msg}</span>${extra}<button data-mode="point" aria-label="Chiudi">✕</button></div>`;
 }
+$('#toolMenu').innerHTML = TOOLS.map(([k, i, n, d]) => `<button data-mode="${k}"><b>${i}</b><span>${n}<small>${d}</small></span></button>`).join('');
+$('#toolMenu').onclick = e => { const b = e.target.closest('[data-mode]'); if (b) { $('#toolMenu').classList.add('hidden'); setMode(b.dataset.mode); } };
 $('#toolRow').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.mode) { setMode(b.dataset.mode); return; }
   const a = b.dataset.act;
+  if (a === 'menu') { $('#toolMenu').classList.toggle('hidden'); return; }
   if (a === 'undo') { zonePts.pop(); drawZone(); renderTools(); }
-  if (a === 'zone') { const poly = zonePts.slice(); const bb = L.latLngBounds(poly); runAnalysis(bb, poly); setMode('point', true); }
+  if (a === 'mundo') { measPts.pop(); drawMeasure(); renderTools(); }
+  if (a === 'zone') { const poly = zonePts.slice(); runAnalysis(L.latLngBounds(poly), poly); setMode('point', true); }
   if (a === 'scan') runAnalysis(map.getBounds(), null);
 };
 function setMode(m, keep) {
   mode = m; profPts = [];
+  $('#toolMenu').classList.add('hidden');
   if (m === 'zone' && !keep) { zonePts = []; drawLayer.clearLayers(); }
-  if (m !== 'zone' && !keep && m === 'point') { }
+  if (m === 'measure') { measPts = []; drawMeasure(); }
+  if (m !== 'point') $('#sheet').classList.add('hidden');
+  if (m === 'point' && !keep) measLayer.clearLayers();
   renderTools();
+}
+function measTotal() { let t = 0; for (let i = 1; i < measPts.length; i++) t += map.distance(measPts[i - 1], measPts[i]); return t; }
+function drawMeasure() {
+  measLayer.clearLayers();
+  if (!measPts.length) return;
+  L.polyline(measPts, { color: '#ffd23f', weight: 3, dashArray: '8 6' }).addTo(measLayer);
+  measPts.forEach((p, i) => {
+    L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: '#ffd23f', fillOpacity: 1 }).addTo(measLayer);
+    if (i) { const q = measPts[i - 1], mid = L.latLng((p.lat + q.lat) / 2, (p.lng + q.lng) / 2);
+      L.marker(mid, { interactive: false, icon: L.divIcon({ className: '', html: `<div class="dlabel">${fmtD(map.distance(q, p))}</div>`, iconSize: [0, 0] }) }).addTo(measLayer); }
+  });
 }
 function drawZone() {
   drawLayer.clearLayers();
@@ -713,8 +1004,9 @@ function drawZone() {
   zonePts.forEach(p => L.circleMarker(p, { radius: 5, color: '#ffb347', fillColor: '#fff', fillOpacity: 1 }).addTo(drawLayer));
 }
 map.on('click', e => {
-  $('#layerBox').classList.add('hidden'); $('#qres').innerHTML = '';
+  $('#layerBox').classList.add('hidden'); $('#qres').innerHTML = ''; $('#toolMenu').classList.add('hidden');
   const ll = e.latlng;
+  if (mode === 'measure') { measPts.push(ll); drawMeasure(); renderTools(); return; }
   if (mode === 'zone') { zonePts.push(ll); drawZone(); renderTools(); return; }
   if (mode === 'profile') {
     profPts.push(ll); L.circleMarker(ll, { radius: 6, color: '#fff', fillColor: '#2ec4b6', fillOpacity: 1 }).addTo(marks);
@@ -722,44 +1014,66 @@ map.on('click', e => {
     return;
   }
   if (mode === 'save') { setMode('point'); pointInfo(ll, true); return; }
+  if (!$('#sheet').classList.contains('hidden') && lastAnalysis && document.getElementById('res0')) { /* chiude la lista e mostra il punto */ }
   pointInfo(ll);
 });
 renderTools();
 
-function sheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').classList.remove('hidden'); $('#sheet').scrollTop = 0; }
+function sheet(html, small) { $('#sheetBody').innerHTML = html; const sh = $('#sheet'); sh.classList.toggle('small', !!small); sh.classList.remove('hidden'); sh.scrollTop = 0; }
 $('#sheetX').onclick = () => $('#sheet').classList.add('hidden');
 const loading = msg => sheet(`<p><span class="spin"></span>${esc(msg)}</p>`);
 const errBox = er => `<div class="warn">${esc(er.message || er)}</div><p class="sm mut">Controlla la connessione e riprova. Se il problema resta, il servizio EMODnet potrebbe essere temporaneamente fermo.</p>`;
 
 // ---- tocco su un punto ----
 let pointMarker = null;
+function nearestShore(g, cx, cy) {
+  const dxm = (g.e - g.w) / g.cols * 111320 * Math.cos((g.s + g.n) / 2 * Math.PI / 180), dym = (g.n - g.s) / g.rows * 111320;
+  let best = null;
+  for (let y = 0; y < g.rows; y++) for (let x = 0; x < g.cols; x++) {
+    if (!isNaN(g.z[y * g.cols + x])) continue;
+    const d = Math.hypot((x - cx) * dxm, (y - cy) * dym); if (!best || d < best.d) best = { d, x, y };
+  }
+  if (!best) return null;
+  // punto sul bordo della cella di terra più vicina
+  const k = Math.max(0, best.d - Math.min(dxm, dym) / 2) / (best.d || 1);
+  const lat = g.n - (cy + .5 + (best.y - cy) * k) * (g.n - g.s) / g.rows, lng = g.w + (cx + .5 + (best.x - cx) * k) * (g.e - g.w) / g.cols;
+  return L.latLng(lat, lng);
+}
 async function pointInfo(ll, saving) {
   if (pointMarker) marks.removeLayer(pointMarker);
+  shoreLayer.clearLayers();
   pointMarker = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#ffb347', fillOpacity: 1 }).addTo(marks);
-  loading('Leggo la profondità…');
-  const r = 0.0045, cosL = Math.cos(ll.lat * Math.PI / 180);
+  loading('Leggo il fondale…');
+  const r = 0.0145, cosL = Math.cos(ll.lat * Math.PI / 180), N = 33, C = 16;
   try {
-    const g = await getGrid(ll.lat - r, ll.lng - r / cosL, ll.lat + r, ll.lng + r / cosL, 11, 11);
-    const { F } = features(g); const f = F[5 * 11 + 5];
-    if (!f) { sheet(`<h3>Qui è terra</h3><p class="sm mut">Tocca un punto in mare. Sotto costa i dati hanno celle di circa 100 m, quindi il primo tratto d'acqua può risultare "terra".</p>${saving ? spotForm(ll, null) : ''}`); bindSpotForm(ll, null); return; }
+    const g = await getGrid(ll.lat - r, ll.lng - r / cosL, ll.lat + r, ll.lng + r / cosL, N, N);
+    const { F } = features(g); const f = F[C * N + C];
+    if (!f) { sheet(`<h3>Qui è terra</h3><p class="sm mut">Tocca un punto in mare. I dati hanno celle di circa 100 m, quindi i primi metri d'acqua possono risultare terra.</p>${saving ? spotForm(ll, null) : ''}`); bindSpotForm(ll, null); return; }
     f.lat = ll.lat; f.lng = ll.lng;
+    const sh = nearestShore(g, C, C); let shoreM = null;
+    if (sh) {
+      shoreM = map.distance(ll, sh); f.dist = shoreM;
+      L.polyline([ll, sh], { color: '#ffd23f', weight: 2.5, dashArray: '6 5' }).addTo(shoreLayer);
+      L.circleMarker(sh, { radius: 4, color: '#ffd23f', fillColor: '#ffd23f', fillOpacity: 1 }).addTo(shoreLayer);
+      L.marker(L.latLng((ll.lat + sh.lat) / 2, (ll.lng + sh.lng) / 2), { interactive: false, icon: L.divIcon({ className: '', html: `<div class="dlabel">≈ ${fmtD(shoreM)}</div>`, iconSize: [0, 0] }) }).addTo(shoreLayer);
+    }
     const m = nowMonth();
-    const techs = TECH.filter(t => t.mezzi.includes(S.mezzo) && !t.noSpot).map(t => ({ t, s: scoreCell(f, t, S.mezzo) || depthFit(f.d, t) * .35 })).filter(x => x.s > .05).sort((a, b) => b.s - a.s).slice(0, 3);
-    const fish = FISH.filter(x => x.m[m] > 0 && f.d >= x.d[0] - 2 && f.d <= x.d[1] + 5 && x.tec.some(id => TECH_BY[id].mezzi.includes(S.mezzo))).sort((a, b) => b.m[m] - a.m[m]).slice(0, 8);
-    let h = `<div class="row" style="align-items:flex-end;gap:14px"><div><div class="big">${fmt(f.d, f.d < 20 ? 1 : 0)} m</div><div class="sm mut">profondità media</div></div>
-      <div class="sm">${f.shoal ? '⛰️ <b>Secca</b>: risale di ' + fmt(f.rise) + ' m<br>' : ''}${f.relief > 4 + .22 * f.d ? '📉 <b>Scalino</b>: ' + fmt(f.mn) + '–' + fmt(f.mx) + ' m qui intorno<br>' : ''}${isFinite(f.dist) ? '🏝️ ' + (f.landAdj ? 'sotto costa' : fmtD(f.dist) + ' da riva') : '🌊 lontano dalla costa'}<br>↘️ pendenza ${fmt(f.slope, 1)}°</div></div>`;
+    const techs = TECH.filter(t => techOK(t) && !t.noSpot).map(t => ({ t, s: scoreCell(f, t, S.mezzo) || depthFit(f.d, t) * .35 })).filter(x => x.s > .05).sort((a, b) => b.s - a.s).slice(0, 2);
+    const tags = [];
+    if (f.shoal) tags.push('⛰️ secca');
+    if (f.relief > 4 + .22 * f.d) tags.push(`📉 scalino ${fmt(f.mn)}–${fmt(f.mx)} m`);
+    let h = `<div class="pi"><div><div class="big">${fmt(f.d, f.d < 20 ? 1 : 0)} m</div><div class="sm mut">profondità</div></div>
+      <div><div class="big2">${shoreM != null ? '≈ ' + fmtD(shoreM) : '> 1,5 km'}</div><div class="sm mut">dalla riva</div></div></div>
+      ${tags.length ? `<div class="sm" style="margin-top:6px">${tags.join(' · ')}</div>` : ''}`;
     if (saving) h += spotForm(ll, f);
-    h += `<h3 style="margin-top:14px">Cosa fare qui · ${MEZZI[S.mezzo]}</h3>`;
-    h += techs.length ? techs.map(({ t, s }) => `<div class="res"><div class="num" style="background:${tcol(t)}">${t.ico}</div><div style="flex:1"><b>${t.n}</b> <span class="sm mut">${qual(s)}</span><div class="sm mut">${esc(whyText(f, t) || 'profondità adatta')}</div><div>${speciesFor(t, f.d, m, 4).map(x => `<span class="chip a" data-fish="${x.id}">${x.n}</span>`).join('')}</div></div></div>`).join('')
-      : `<p class="sm mut">Con ${MEZZI[S.mezzo].toLowerCase()} questa profondità non è la più adatta. ${S.mezzo === 'riva' ? 'Da riva conta solo il primo tratto di mare: tocca vicino alla costa.' : 'Prova a cambiare mezzo in alto.'}</p>`;
-    if (fish.length) h += `<h3 style="margin-top:12px">Pesci di stagione a questa profondità</h3><div>${fish.map(x => `<span class="chip ${x.m[m] === 2 ? 'on' : ''}" data-fish="${x.id}">${x.n}</span>`).join('')}</div>`;
-    h += `<div class="row wrap" style="margin-top:12px">${saving ? '' : `<button class="btn p" id="pSave">⭐ Salva spot</button>`}<button class="btn" id="pMeteo">🌅 Quando andare qui</button><button class="btn" id="pProf">📈 Profilo da qui</button></div>
-      <p class="sm mut" style="margin-top:10px">Dati EMODnet, celle di circa 100 m: sotto costa la profondità reale può essere diversa.</p>`;
-    sheet(h);
+    h += techs.length ? techs.map(({ t, s }) => `<div class="res" data-tech="${t.id}"><div class="num" style="background:${tcol(t)}">${t.ico}</div><div style="flex:1"><b>${t.n}</b> <span class="sm mut">${qual(s)}</span><div>${speciesFor(t, f.d, m, 3).map(x => `<span class="chip a" data-fish="${x.id}">${x.n}</span>`).join('')}</div></div><span class="mut">›</span></div>`).join('')
+      : `<p class="sm mut">${S.mezzo === 'riva' ? 'Da riva conta il primo tratto di mare: tocca vicino alla costa.' : 'Profondità poco adatta a ' + MEZZI[S.mezzo].toLowerCase() + '.'}</p>`;
+    h += `<div class="row wrap" style="margin-top:10px">${saving ? '' : `<button class="btn p" id="pSave">⭐ Salva</button>`}<button class="btn" id="pMeteo">🌅 Quando</button><button class="btn" id="pProf">📈 Profilo</button></div>`;
+    sheet(h, true);
     if (saving) bindSpotForm(ll, f);
     const ps = $('#pSave'); if (ps) ps.onclick = () => { sheet(spotForm(ll, f)); bindSpotForm(ll, f); };
     $('#pMeteo').onclick = () => { meteoPlace = { lat: ll.lat, lng: ll.lng, name: 'Punto sulla mappa' }; go('meteo'); };
-    $('#pProf').onclick = () => { setMode('profile'); profPts = [ll]; renderTools(); toast('Ora tocca il punto di arrivo'); };
+    $('#pProf').onclick = () => { setMode('profile'); profPts = [ll]; renderTools(); };
   } catch (er) { sheet(errBox(er) + (saving ? spotForm(ll, null) : '')); if (saving) bindSpotForm(ll, null); }
 }
 document.addEventListener('click', e => { const c = e.target.closest('[data-fish]'); if (c) fishDetail(c.dataset.fish); const t = e.target.closest('[data-tech]'); if (t) techDetail(t.dataset.tech); });
@@ -832,7 +1146,7 @@ async function runAnalysis(bb, poly, scorer, title) {
 function showAnalysis(A) {
   const { g, fe, poly, scorer, title } = A, F = fe.F, m = nowMonth();
   drawHeat(g, poly);
-  const techs = TECH.filter(t => t.mezzi.includes(S.mezzo) && !t.noSpot);
+  const techs = TECH.filter(t => techOK(t) && !t.noSpot);
   const cand = [];
   let sea = 0, dmin = 1e9, dmax = 0;
   for (const f of F) {
@@ -853,26 +1167,28 @@ function showAnalysis(A) {
       if (pick.length >= 12) break;
       const c = by[id].find(far); if (c && c.s > .45 - round * .05) pick.push(c);
     }
-    pick.sort((a, b) => b.s - a.s);
+
   }
   marks.clearLayers(); pointMarker = null;
   pick.forEach((p, i) => L.marker([p.f.lat, p.f.lng], { icon: L.divIcon({ className: '', html: `<div class="pin" style="background:${tcol(p.t)}">${i + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) })
-    .on('click', ev => { L.DomEvent.stop(ev); const el = document.getElementById('res' + i); if (el) { $('#sheet').classList.remove('hidden'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }).addTo(marks));
+    .on('click', ev => { L.DomEvent.stop(ev); const el = document.getElementById('res' + i); if (el) { el.classList.remove('hidden'); $('#sheet').classList.remove('hidden'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }).addTo(marks));
   if (poly) drawZone();
   let h = `<h3>${esc(title || (poly ? 'Migliori spot nella tua zona' : 'Migliori spot nell\'area'))} · ${MEZZI[S.mezzo]}</h3>`;
   if (!sea) h += '<p class="sm mut">Nella zona non c\'è mare: sposta la mappa sulla costa.</p>';
   else {
     h += `<div class="sm mut">Fondali da ${fmt(dmin, 1)} a ${fmt(dmax)} m · ${MONTHS[m]} · dati ${g.src}</div>`;
     if (!pick.length) h += `<p class="sm">Nessun punto adatto a ${MEZZI[S.mezzo].toLowerCase()} in questa zona. ${S.mezzo === 'riva' ? 'Da riva serve che la zona tocchi la costa.' : S.mezzo === 'sup' ? 'Col SUP considero solo il primo km dalla costa.' : ''} Prova con un altro mezzo.</p>`;
-    h += pick.map((p, i) => `<div class="res" id="res${i}"><div class="num" style="background:${tcol(p.t)}">${i + 1}</div><div style="flex:1">
+    h += pick.map((p, i) => `<div class="res ${i >= 6 ? 'more hidden' : ''}" id="res${i}"><div class="num" style="background:${tcol(p.t)}">${i + 1}</div><div style="flex:1">
       <b>${p.t.ico} ${p.t.n}</b> <span class="sm mut">· ${fmt(p.f.d, p.f.d < 20 ? 1 : 0)} m · ${qual(p.s)}</span>
       <div class="sm mut">${esc(whyText(p.f, p.t))}</div>
       <div>${speciesFor(p.t, p.f.d, m).map(x => `<span class="chip a" data-fish="${x.id}">${x.n}</span>`).join('')}</div>
       <div class="row" style="margin-top:6px"><button class="btn s" data-go="${i}">Vai</button><button class="btn s" data-sv="${i}">⭐ Salva</button><button class="btn s" data-tech="${p.t.id}">Montatura</button></div></div></div>`).join('');
+    if (pick.length > 6) h += `<button class="btn s" id="moreBtn" style="margin-top:6px">Mostra altri ${pick.length - 6}</button>`;
     h += `<p class="sm mut" style="margin-top:10px">Sono spot ipotetici calcolati da profondità, scalini e secche (celle di ~${Math.round(Math.max(fe.dx, fe.dy))} m). Il tipo di fondale (roccia, posidonia, sabbia) va verificato sul posto o guardando il satellite.</p>`;
   }
   sheet(h);
   $('#sheetBody').onclick = e => {
+    if (e.target.id === 'moreBtn') { document.querySelectorAll('.res.more').forEach(x => x.classList.remove('hidden')); e.target.remove(); return; }
     const gb = e.target.closest('[data-go]'), sv = e.target.closest('[data-sv]');
     if (gb) { const p = pick[+gb.dataset.go]; map.setView([p.f.lat, p.f.lng], Math.max(map.getZoom(), 15)); }
     if (sv) { const p = pick[+sv.dataset.sv]; const ll = L.latLng(p.f.lat, p.f.lng); sheet(spotForm(ll, p.f)); $('#sfName').value = p.t.n + ' ' + fmt(p.f.d) + ' m'; bindSpotForm(ll, p.f); }
@@ -903,7 +1219,7 @@ function findSimilar(spot) {
   const r = 0.03, cosL = Math.cos(spot.lat * Math.PI / 180), d0 = spot.f.d;
   const bb = L.latLngBounds([spot.lat - r, spot.lng - r / cosL], [spot.lat + r, spot.lng + r / cosL]);
   map.fitBounds(bb);
-  const techs = TECH.filter(t => t.mezzi.includes(S.mezzo) && !t.noSpot);
+  const techs = TECH.filter(t => techOK(t) && !t.noSpot);
   const scorer = f => {
     if (map.distance([f.lat, f.lng], [spot.lat, spot.lng]) < 250) return { s: 0 };
     let s = Math.exp(-Math.abs(f.d - d0) / (.25 * d0 + 2));
@@ -948,7 +1264,7 @@ async function runProfile(a, b) {
       ${drop.v > 3 ? `<circle cx="${sx(drop.x)}" cy="${sy(drop.to)}" r="4" fill="#ffb347"/>` : ''}
       <text x="${pl}" y="${H - 4}" fill="#8fb0c2" font-size="9">0</text><text x="${W - 6}" y="${H - 4}" fill="#8fb0c2" font-size="9" text-anchor="end">${fmtD(L1)}</text></svg>`;
     const tips = [];
-    for (const t of TECH.filter(t => t.mezzi.includes(S.mezzo) && !t.noSpot)) { const seg = sea.filter(p => p.d >= t.id_[0] && p.d <= t.id_[1]); if (seg.length >= 3) tips.push(`<span class="chip" data-tech="${t.id}">${t.ico} ${t.n}: ${fmtD(seg[0].x)}–${fmtD(seg[seg.length - 1].x)}</span>`); }
+    for (const t of TECH.filter(t => techOK(t) && !t.noSpot)) { const seg = sea.filter(p => p.d >= t.id_[0] && p.d <= t.id_[1]); if (seg.length >= 3) tips.push(`<span class="chip" data-tech="${t.id}">${t.ico} ${t.n}: ${fmtD(seg[0].x)}–${fmtD(seg[seg.length - 1].x)}</span>`); }
     sheet(`<h3>📈 Profilo del fondale</h3><div class="sm mut">Lunghezza ${fmtD(L1)} · da ${fmt(minD, 1)} a ${fmt(maxD)} m</div>${svg}
       ${drop.v > 3 ? `<p class="sm">🟠 Salto più marcato: da ${fmt(drop.from)} a ${fmt(drop.to)} m a ${fmtD(drop.x)} dalla partenza. È lì che si concentrano spesso i predatori.</p>` : '<p class="sm">Fondale regolare, senza salti marcati.</p>'}
       ${tips.length ? `<h3>Dove pescare lungo la linea · ${MEZZI[S.mezzo]}</h3><div>${tips.join('')}</div>` : ''}`);
@@ -973,20 +1289,26 @@ function fishSVG(f) {
    <path d="M20 50 C50 15 120 12 160 42 L190 22 L182 50 L190 78 L160 58 C120 88 50 85 20 50Z" fill="url(#g${f.id})"/><circle cx="45" cy="45" r="5" fill="#0b2130"/><circle cx="46" cy="44" r="1.6" fill="#fff"/></svg>`;
 }
 async function fishImg(f) {
-  if (S.img[f.id] !== undefined) return S.img[f.id];
-  for (const [lang, title] of [['it', f.lat], ['en', f.lat]]) {
-    try {
-      const r = await fetchT(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, 12000);
-      if (!r.ok) continue; const j = await r.json();
-      const src = j.thumbnail && j.thumbnail.source;
-      if (src) { const v = { src: src.replace(/\/(\d+)px-/, '/800px-'), page: j.content_urls && j.content_urls.mobile && j.content_urls.mobile.page }; S.img[f.id] = v; save(); return v; }
-    } catch (e) { }
-  }
+  S.img2 = S.img2 || {};
+  if (S.img2[f.id]) return S.img2[f.id];
+  const tries = [
+    async () => { for (const lang of ['it', 'en']) {
+      const j = await fetchT(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=640&titles=${encodeURIComponent(f.lat)}`, 12000).then(r => r.json());
+      const pg = j && j.query && Object.values(j.query.pages || {})[0];
+      if (pg && pg.thumbnail) return { src: pg.thumbnail.source, page: pg.fullurl, by: 'Wikipedia / Wikimedia Commons' }; } },
+    async () => { const j = await fetchT(`https://api.inaturalist.org/v1/taxa?rank=species&per_page=1&q=${encodeURIComponent(f.lat)}`, 12000).then(r => r.json());
+      const t = j && j.results && j.results[0]; const ph = t && t.default_photo;
+      if (ph && ph.medium_url) return { src: ph.medium_url.replace('/medium.', '/large.'), small: ph.medium_url, page: 'https://www.inaturalist.org/taxa/' + t.id, by: 'iNaturalist · ' + (ph.attribution || '') }; },
+  ];
+  for (const fn of tries) { try { const v = await fn(); if (v) { S.img2[f.id] = v; save(); return v; } } catch (e) { } }
   return null;
 }
 async function paintImg(el, f) {
   const v = await fishImg(f); if (!v || !el.isConnected) return;
-  const im = new Image(); im.onload = () => { el.style.backgroundImage = `url("${v.src}")`; el.innerHTML = ''; }; im.onerror = () => { const alt = v.src.replace('/800px-', '/400px-'); if (alt !== v.src) el.style.backgroundImage = `url("${alt}")`; }; im.src = v.src;
+  const im = new Image();
+  im.onload = () => { el.style.backgroundImage = `url("${im.src}")`; el.innerHTML = ''; el.classList.add('ph'); };
+  im.onerror = () => { if (v.small && im.src !== v.small) im.src = v.small; else { delete S.img2[f.id]; save(); } };
+  im.src = v.src;
 }
 
 // ================= PESCI =================
@@ -998,7 +1320,7 @@ function renderFish() {
   $('#fishView').innerHTML = `<h1>Pesci</h1><p class="sub">Schede con foto, periodo, profondità, esche e montature.</p>
    <div class="filters">${[['season', '📅 In stagione ora'], ['all', 'Tutti'], ['riva', '🧍 Da riva'], ['sup', '🏄 SUP'], ['gommone', '🚤 Gommone']].map(([k, v]) => `<span class="chip ${fishFilter === k ? 'on' : ''}" data-ff="${k}">${v}</span>`).join('')}</div>
    <div class="grid2">${list.map(f => `<div class="fcard" data-fish="${f.id}"><div class="fimg" data-img="${f.id}">${fishSVG(f)}</div><div class="t"><b>${f.n}${f.m[m] === 2 ? ' 🔥' : ''}</b><i>${f.lat}</i></div></div>`).join('')}</div>
-   <p class="sm mut" style="margin-top:12px">🔥 = periodo migliore adesso. Foto da Wikipedia / Wikimedia Commons.</p>`;
+   <p class="sm mut" style="margin-top:12px">🔥 = periodo migliore adesso. Foto da Wikipedia e iNaturalist.</p>`;
   $('#fishView').querySelectorAll('[data-img]').forEach(el => paintImg(el, FISH_BY[el.dataset.img]));
   $('#fishView').querySelector('.filters').onclick = e => { const c = e.target.closest('[data-ff]'); if (c) { fishFilter = c.dataset.ff; renderFish(); } };
 }
@@ -1018,7 +1340,7 @@ function fishDetail(id) {
    <div class="info">💡 ${esc(f.tip)}</div>
    ${mine.length ? `<p class="sm">Le tue catture: ${mine.length}, la più grande ${fmt(Math.max(...mine.map(c => c.cm || 0)))} cm.</p>` : ''}
    <p class="sm mut">Le taglie minime e i fermi possono cambiare e variare per zona: verifica sempre le norme aggiornate.</p>`);
-  fishImg(f).then(v => { const h = $('#fHero'); if (v && h) { h.style.backgroundImage = `url("${v.src}")`; h.innerHTML = ''; $('#fCred').innerHTML = `Foto: Wikimedia Commons · <a href="${v.page || '#'}" target="_blank" rel="noopener">fonte e licenza</a>`; } });
+  const hero = $('#fHero'); paintImg(hero, f).then(() => { const v = S.img2 && S.img2[f.id]; if (v) $('#fCred').innerHTML = `Foto: ${esc(v.by)} · <a href="${v.page || '#'}" target="_blank" rel="noopener">fonte e licenza</a>`; });
 }
 
 // ================= TECNICHE =================
@@ -1043,24 +1365,44 @@ function rigSVG(parts) {
 }
 function renderTech() {
   const groups = Object.keys(MEZZI);
-  $('#techView').innerHTML = `<h1>Tecniche e montature</h1><p class="sub">Attrezzatura, montature disegnate e quando usarle.</p>` +
-    groups.map(g => `<h2>${g === 'riva' ? '🧍' : g === 'sup' ? '🏄' : '🚤'} ${MEZZI[g]}</h2>` + TECH.filter(t => t.mezzi.includes(g)).map(t => `<div class="card" data-tech="${t.id}"><div class="row"><b style="flex:1">${t.ico} ${t.n}</b><span class="sm mut">${t.d[0]}–${t.d[1]} m</span></div><div class="sm mut">${esc(t.quando)}</div></div>`).join('')).join('') +
-    `<h2>⚠️ Regole e sicurezza</h2><div class="card sm">
+  $('#techView').innerHTML = `<h1>Tecniche e montature</h1><p class="sub">Montature in 3D, come costruirle e quando usarle.</p>
+    <div class="seg2" id="livSeg"><button data-l="semplice" class="${S.liv !== 'esperto' ? 'on' : ''}">🌱 Semplice</button><button data-l="esperto" class="${S.liv === 'esperto' ? 'on' : ''}">🎯 Esperto</button></div>
+    <p class="sm mut">${S.liv === 'esperto' ? 'Tutte le tecniche, anche quelle che richiedono attrezzatura specifica.' : 'Solo tecniche e montature facili da preparare e da usare.'}</p>` +
+    groups.map(g => { const L = TECH.filter(t => t.mezzi.includes(g) && (S.liv === 'esperto' || t.lvl === 1)); return L.length ? `<h2>${g === 'riva' ? '🧍' : g === 'sup' ? '🏄' : '🚤'} ${MEZZI[g]}</h2>` + L.map(t => `<div class="card trow" data-tech="${t.id}"><div class="num" style="background:${tcol(t)}">${t.ico}</div><div style="flex:1"><b>${t.n}</b>${t.lvl === 2 ? ' <span class="chip w">esperto</span>' : ''}<div class="sm mut">${t.d[0]}–${t.d[1]} m · ${esc(t.quando.split('.')[0])}</div></div><span class="mut">›</span></div>`).join('') : ''; }).join('') +
+    `<h2>🪢 Nodi base</h2>${NODI.map((n, i) => `<div class="card" data-nodo="${i}"><b>${n.n}</b><div class="sm mut">${esc(n.u)}</div><div class="sm nodo hidden">${n.s.map((x, j) => `${j + 1}. ${esc(x)}`).join('<br>')}</div></div>`).join('')}
+    <h2>⚠️ Regole e sicurezza</h2><div class="card sm">
      • In Italia la pesca sportiva in mare richiede la comunicazione/registrazione prevista dal Ministero: verifica gli obblighi aggiornati prima di uscire.<br>
-     • Rispetta taglie minime, limiti di cattura giornalieri, fermi e i divieti delle Aree Marine Protette e dei porti.<br>
-     • D'estate stai alla larga dalle zone di balneazione e segui le ordinanze della Capitaneria di porto.<br>
+     • Rispetta taglie minime, limiti di cattura, fermi e i divieti delle Aree Marine Protette e dei porti.<br>
+     • D'estate stai lontano dalle zone di balneazione e segui le ordinanze della Capitaneria di porto.<br>
      • SUP: giubbotto o cintura di galleggiamento, leash, telefono in sacca stagna, mai con vento di terra. Avvisa sempre qualcuno.<br>
-     • Gommone: dotazioni di sicurezza adeguate alla distanza dalla costa e bollettino meteo controllato prima di partire.</div>`;
+     • Gommone: dotazioni di sicurezza adeguate alla distanza dalla costa e meteo controllato prima di partire.</div>`;
+  $('#livSeg').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { S.liv = b.dataset.l; save(); renderMezzo(); renderTech(); } };
+  $('#techView').querySelectorAll('[data-nodo]').forEach(c => c.onclick = () => c.querySelector('.nodo').classList.toggle('hidden'));
 }
-function techDetail(id) {
+function techDetail(id, mi = 0) {
   const t = TECH_BY[id]; if (!t) return; const m = nowMonth();
+  const monts = t.mont.map((x, i) => ({ x, i })).filter(o => S.liv === 'esperto' || o.x.lvl === 1);
+  if (!monts.find(o => o.i === mi)) mi = monts[0].i;
+  const mo = t.mont[mi];
   const fish = FISH.filter(f => f.tec.includes(id)).sort((a, b) => b.m[m] - a.m[m]);
-  modal(`<h1>${t.ico} ${t.n}</h1><div class="sm mut">${t.mezzi.map(x => MEZZI[x]).join(' · ')} · fondali ${t.d[0]}–${t.d[1]} m (ideale ${t.id_[0]}–${t.id_[1]} m)</div>
-   <p>${esc(t.desc)}</p><div class="info">🕒 ${esc(t.quando)}</div>
+  const nodi = NODI.filter(n => mo.how.some(h => h.includes(n.n)));
+  modal(`<h1>${t.ico} ${t.n}</h1><div class="sm mut">${t.mezzi.map(x => MEZZI[x]).join(' · ')} · fondali ${t.d[0]}–${t.d[1]} m${t.lvl === 2 ? ' · livello esperto' : ''}</div>
+   <p>${esc(t.desc)}</p>
+   ${monts.length > 1 ? `<div class="seg2" id="montSeg">${monts.map(o => `<button data-mi="${o.i}" class="${o.i === mi ? 'on' : ''}">${esc(o.x.t.split('(')[0].trim())}</button>`).join('')}</div>` : ''}
+   <h2>${esc(mo.t)}</h2>
+   <div class="rig3d" id="rig3d"><p class="sm mut" style="padding:20px"><span class="spin"></span>Preparo il modello 3D…</p></div>
+   <div class="sm mut" style="text-align:center;margin:-4px 0 8px">Trascina per ruotare · pizzica per avvicinare · tocca un pezzo qui sotto</div>
+   <div class="parts">${mo.p.map((x, i) => `<button data-pi="${i}"><b>${i + 1}</b>${esc(x)}</button>`).join('')}</div>
+   ${mo.how.length ? `<h2>🛠️ Come costruirla</h2><ol class="how">${mo.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+   ${nodi.length ? `<div class="info">🪢 Nodi usati: ${nodi.map(n => `<b>${n.n}</b>`).join(', ')}. Li trovi spiegati in fondo alla pagina Tecniche.</div>` : ''}
+   <div class="info">🕒 ${esc(t.quando)}</div>
    <h2>Attrezzatura</h2><div class="card sm">${t.att.map(a => '• ' + esc(a)).join('<br>')}</div>
-   <h2>Montature</h2>${t.mont.map(mo => `<h3>${esc(mo.t)}</h3><div class="sm mut">Dall'alto (lenza madre) verso il basso (esca)</div>${rigSVG(mo.p)}`).join('')}
    <h2>Pesci da insidiare</h2><div>${fish.map(f => `<span class="chip ${f.m[m] === 2 ? 'on' : f.m[m] ? 'a' : ''}" data-fish="${f.id}">${f.n}</span>`).join('')}</div>
-   <p class="sm mut">Evidenziati quelli in stagione adesso.</p>`);
+   <p class="sm mut">Evidenziati quelli di stagione adesso.</p>`);
+  let viewer = null;
+  rig3D($('#rig3d'), mo.p).then(v => viewer = v).catch(() => { const el = $('#rig3d'); if (el) el.innerHTML = rigSVG(mo.p); });
+  const ms = $('#montSeg'); if (ms) ms.onclick = e => { const b = e.target.closest('[data-mi]'); if (b) { if (viewer) viewer.stop(); techDetail(id, +b.dataset.mi); } };
+  document.querySelector('#modalBody .parts').onclick = e => { const b = e.target.closest('[data-pi]'); if (!b) return; document.querySelectorAll('.parts button').forEach(x => x.classList.toggle('on', x === b)); if (viewer) viewer.highlight(+b.dataset.pi); };
 }
 
 // ================= QUANDO ANDARE =================
@@ -1111,7 +1453,7 @@ function hourScore(t, h, ctx) {
 function renderMeteo() {
   const opts = [['center', '📍 Centro della mappa'], ...S.spots.map(s => ['s:' + s.id, '⭐ ' + s.name])];
   const cur = meteoPlace ? (meteoPlace.id ? 's:' + meteoPlace.id : 'custom') : 'center';
-  const techs = TECH.filter(t => t.mezzi.includes(S.mezzo));
+  const techs = TECH.filter(t => techOK(t));
   $('#meteoView').innerHTML = `<h1>Quando andare</h1><p class="sub">Vento, mare, alba e tramonto, luna e pressione nei prossimi 7 giorni, valutati per il tuo mezzo e la tua tecnica.</p>
    <div class="card"><label class="f" style="margin-top:0">Dove</label><select id="mPlace">${meteoPlace && !meteoPlace.id ? `<option value="custom" selected>📍 ${esc(meteoPlace.name)}</option>` : ''}${opts.map(([v, n]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
    <div class="two"><div><label class="f">Mezzo</label><select id="mMezzo">${Object.entries(MEZZI).map(([k, v]) => `<option value="${k}" ${k === S.mezzo ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
@@ -1145,7 +1487,7 @@ async function loadMeteo() {
 function drawMeteo() {
   const o = $('#mOut'); if (!o || !meteoData) return;
   const { p, hours } = meteoData, mezzo = S.mezzo;
-  const techs = meteoTech === 'auto' ? TECH.filter(t => t.mezzi.includes(mezzo) && t.id !== 'sabiki') : [TECH_BY[meteoTech]];
+  const techs = meteoTech === 'auto' ? TECH.filter(t => techOK(t, mezzo) && t.id !== 'sabiki') : [TECH_BY[meteoTech]];
   const now = new Date(), today0 = new Date(now); today0.setHours(0, 0, 0, 0);
   const days = [];
   for (let k = 0; k < 7; k++) {
